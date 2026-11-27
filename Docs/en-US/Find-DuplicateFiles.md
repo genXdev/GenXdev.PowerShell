@@ -22,7 +22,7 @@ smaller files will be grouped based on filename only.
 
 
 ```powershell
-Find-DuplicateFiles [[-Name] <String[]>] [[-RelativeBasePath] <String>] [-AllDrives] [-AttributesToSkip <IO.FileAttributes>] [-CaseNameMatching <IO.MatchCasing>] [-Category <String[]>] [-CompareByteLength <Int32>] [-ComparePartial] [-Directory] [-DriveLetter <Char[]>] [-Exclude <String[]>] [-FilesAndDirectories] [-FollowSymlinkAndJunctions] [-IncludeAlternateFileStreams] [-IncludeNonTextFileMatching] [-IncludeOpticalDiskDrives] [-Input <Object>] [-LimitToRoot] [-MaxDegreeOfParallelism <Int32>] [-MaxFileSize <Int64>] [-MaxRecursionDepth <Int32>] [-MaxSearchUpDepth <Int32>] [-MinFileSize <Int64>] [-ModifiedAfter <DateTime>] [-ModifiedBefore <DateTime>] [-NoLinks] [-NoRecurse] [-PassThru] [-Root <String[]>] [-SearchADSContent] [-SearchDrives <String[]>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
+Find-DuplicateFiles [[-Name] <String[]>] [[-RelativeBasePath] <String>] [-AllDrives] [-AttributesToSkip <IO.FileAttributes>] [-CaseNameMatching <IO.MatchCasing>] [-Category <String[]>] [-CompareByteLength <Int32>] [-ComparePartial] [-DriveLetter <Char[]>] [-Exclude <String[]>] [-FollowSymlinkAndJunctions] [-IncludeAlternateFileStreams] [-IncludeNonTextFileMatching] [-IncludeOpticalDiskDrives] [-Input <Object>] [-LimitToRoot] [-MaxDegreeOfParallelism <Int32>] [-MaxFileSize <Int64>] [-MaxRecursionDepth <Int32>] [-MaxSearchUpDepth <Int32>] [-MinFileSize <Int64>] [-ModifiedAfter <DateTime>] [-ModifiedBefore <DateTime>] [-NoLinks] [-NoRecurse] [-PassThru] [-Root <String[]>] [-SearchADSContent] [-SearchDrives <String[]>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
 
 Find-DuplicateFiles [[-Content] <String[]>] [-AllMatches] [-CaseSensitive] [-Context <Int32[]>] [-Culture <String>] [-Encoding <String>] [-List] [-NoEmphasis] [-NotMatch] [-Raw] [-SimpleMatch] [<CommonParameters>]
 ```
@@ -39,8 +39,6 @@ Find-DuplicateFiles [[-Content] <String[]>] [-AllMatches] [-CaseSensitive] [-Con
 | `-MaxDegreeOfParallelism` | Int32 | ☐ | Maximum degree of parallelism for directory<br>tasks |
 | `-TimeoutSeconds` | Int32 | ☐ | Optional: cancellation timeout in seconds |
 | `-AllDrives` | SwitchParameter | ☐ | Search across all available drives |
-| `-Directory` | SwitchParameter | ☐ | Search for directories only |
-| `-FilesAndDirectories` | SwitchParameter | ☐ | Include both files and directories |
 | `-PassThru` | SwitchParameter | ☐ | Output matched items as objects |
 | `-IncludeAlternateFileStreams` | SwitchParameter | ☐ | Include alternate data streams in search<br>results |
 | `-NoRecurse` | SwitchParameter | ☐ | Do not recurse into subdirectories |
@@ -210,36 +208,6 @@ Removes all duplicate media files in the Pictures and Videos folders, keeping on
 | **Default value** | *(none)* |
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
-| **Accept wildcard characters?** | No |
-
-<hr/>
-
-### `-Directory`
-
-> Search for directories only
-
-| Property | Value |
-|:---|:---|
-| **Required?** | No |
-| **Position?** | Named |
-| **Default value** | *(none)* |
-| **Accept pipeline input?** | False |
-| **Aliases** | `dir` |
-| **Accept wildcard characters?** | No |
-
-<hr/>
-
-### `-FilesAndDirectories`
-
-> Include both files and directories
-
-| Property | Value |
-|:---|:---|
-| **Required?** | No |
-| **Position?** | Named |
-| **Default value** | *(none)* |
-| **Accept pipeline input?** | False |
-| **Aliases** | `both`, `DirectoriesAndFiles` |
 | **Accept wildcard characters?** | No |
 
 <hr/>

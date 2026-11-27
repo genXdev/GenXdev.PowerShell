@@ -198,6 +198,21 @@ function Invoke-WindowsUpdate {
             $packagesWithUpdates = Microsoft.WinGet.Client\Get-WinGetPackage |
                 Microsoft.PowerShell.Core\Where-Object { $_.IsUpdateAvailable }
 
+            # the package that owns the running executable cannot replace it
+            # from inside that process, so it stays out of the update loop
+            $hostPackageId = @{
+                'pwsh'         = 'Microsoft.PowerShell'
+                'pwsh-preview' = 'Microsoft.PowerShell.Preview'
+            }[(Microsoft.PowerShell.Management\Get-Process -Id $PID).ProcessName]
+
+            $selfPackages = @(
+                $packagesWithUpdates |
+                    Microsoft.PowerShell.Core\Where-Object { $_.Id -eq $hostPackageId })
+
+            $packagesWithUpdates = @(
+                $packagesWithUpdates |
+                    Microsoft.PowerShell.Core\Where-Object { $_.Id -ne $hostPackageId })
+
             if ($packagesWithUpdates.Count -gt 0) {
 
                 # request consent before updating winget packages
@@ -279,6 +294,41 @@ function Invoke-WindowsUpdate {
                             "WinGet Update Summary: $successCount successful, $errorCount failed") `
                             -ForegroundColor $(if ($errorCount -eq 0) { 'Green' } else { 'Yellow' })
                         Microsoft.PowerShell.Utility\Write-Host ""
+                    }
+                }
+            }
+
+            # report packages that must be updated from a separate shell
+            if ($selfPackages.Count -gt 0) {
+
+                if (-not $NoBanner) {
+                    Microsoft.PowerShell.Utility\Write-Host (
+                        "Skipped WinGet Updates:") -ForegroundColor Cyan
+                    Microsoft.PowerShell.Utility\Write-Host (
+                        "=======================") -ForegroundColor Cyan
+
+                    foreach ($package in $selfPackages) {
+                        Microsoft.PowerShell.Utility\Write-Host (
+                            "  • $($package.Name) — updating it would close this session") `
+                            -ForegroundColor White
+                    }
+
+                    Microsoft.PowerShell.Utility\Write-Host ""
+                    Microsoft.PowerShell.Utility\Write-Host (
+                        "  Update from a separate shell:") -ForegroundColor Gray
+
+                    foreach ($package in $selfPackages) {
+                        Microsoft.PowerShell.Utility\Write-Host (
+                            "    winget upgrade --id $($package.Id)") -ForegroundColor Gray
+                    }
+
+                    Microsoft.PowerShell.Utility\Write-Host ""
+                }
+                else {
+                    foreach ($package in $selfPackages) {
+                        Microsoft.PowerShell.Utility\Write-Output (
+                            "WinGet Update Skipped: $($package.Name) — update it with " +
+                            "'winget upgrade --id $($package.Id)' from a separate shell")
                     }
                 }
             }

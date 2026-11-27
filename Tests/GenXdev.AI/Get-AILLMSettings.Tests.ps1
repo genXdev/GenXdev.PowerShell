@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.AI
 # Original cmdlet filename  : Get-AILLMSettings.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.37.0
+# Version                   : 3.38.0
 ###############################################################################
 
 Pester\Describe 'Get-AILLMSettings' {
@@ -175,6 +175,24 @@ Pester\Describe 'Get-AILLMSettings' {
         $result.Model | Pester\Should -Be 'test-db-model'
         $result.ApiEndpoint | Pester\Should -Be 'https://test-db.example.com/v1'
         $result.ApiKey | Pester\Should -Be 'sk-test-db-key'
+    }
+
+    Pester\It 'Keyless endpoint configuration resolves without fallback' {
+        # a stored endpoint with no ApiKey is a valid keyless configuration
+        # (local OpenAI-compatible server) and must not trigger the interactive
+        # setup or a cross-type fallback
+        $null = GenXdev\Set-AILLMSettings -LLMQueryType TextTranslation `
+            -Model 'keyless-model' `
+            -ApiEndpoint 'http://127.0.0.1:8000/v1/chat/completions' `
+            -ApiKey '' `
+            -PreferencesDatabasePath $Script:TempDbDir
+
+        $result = GenXdev\Get-AILLMSettings -LLMQueryType TextTranslation `
+            -PreferencesDatabasePath $Script:TempDbDir
+
+        $result.Model | Pester\Should -Be 'keyless-model'
+        $result.ApiEndpoint | Pester\Should -Be 'http://127.0.0.1:8000/v1/chat/completions'
+        $result.ApiKey | Pester\Should -Be $null
     }
 
     Pester\It 'Accepts all 6 LLMQueryType values without throwing' {

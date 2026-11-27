@@ -1,14 +1,22 @@
 ###############################################################################
 <#
 .SYNOPSIS
-Converts text to speech using Microsoft Edge's neural TTS engine.
+Converts text to speech using the Fish Audio text-to-speech API.
 
 .DESCRIPTION
-Uses Microsoft Edge's neural TTS engine (via EdgeTTS.DotNet) to convert text
-to speech with natural-sounding voices. This function provides flexible
-text-to-speech capabilities with support for different voices, locales,
-prosody adjustments (rate, volume, pitch), and synchronous/asynchronous
-playback options. It can handle both single strings and arrays of text.
+Uses the Fish Audio neural text-to-speech API to convert text to speech with
+natural-sounding voices. Requires a Fish Audio API key. Create one at
+https://fish.audio/app/api-keys and store it with Set-TextToSpeechApiKey, or
+set the FISH_API_KEY environment variable.
+
+Use Get-TextToSpeechVoice to find a voice model id, and
+Set-TextToSpeechVoice to store a default voice. When no voice is specified
+or stored, the Fish Audio default voice is used.
+
+Synthesized audio is cached under
+%LOCALAPPDATA%\GenXdev.PowerShell\TextToSpeechCache for fast repeated
+playback. Use -NoCache to bypass the cache. Clear it with
+Clear-TextToSpeechCache.
 
 .LICENSE
 Copyright (C) 2026 René Vaessen / GenXdev
@@ -30,32 +38,37 @@ along with this program. If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
 The text to be spoken. Accepts single string or array of strings. Each line
 will be processed sequentially for speech synthesis.
 
-.PARAMETER Locale
-The language locale ID to use (e.g., 'en-US', 'es-ES'). When specified, the
-function will attempt to use a voice matching this locale.
+.PARAMETER VoiceId
+The Fish Audio voice model id to use, as returned by Get-TextToSpeechVoice.
+When omitted, the stored default voice is used, or the Fish Audio default
+voice when no default is stored.
 
-.PARAMETER VoiceName
-The specific voice name to use for speech synthesis. If specified, the
-function will attempt to find and use a matching voice from available
-Edge TTS voices.
+.PARAMETER Model
+The Fish Audio TTS model to use, e.g. 's2.1-pro-free' (the default) or
+'s2.1-pro'.
 
 .PARAMETER Rate
-The speech rate as a relative value (e.g. "+0%", "-20%", "+50%"). Positive
-values speed up speech, negative values slow it down. Default is "+0%".
+The speech rate as a relative percentage (e.g. "+0%", "-20%", "+50%").
+Positive values speed up speech, negative values slow it down. The value is
+converted to a Fish Audio speed between 0.5 and 2.0.
 
 .PARAMETER Volume
-The volume level as a relative value (e.g. "+0%", "-25%", "+100%").
-Positive values increase volume, negative values decrease it.
-Default is "+0%".
-
-.PARAMETER Pitch
-The pitch shift in Hz (e.g. "+0Hz", "-10Hz", "+20Hz"). Positive values
-raise the pitch, negative values lower it. Default is "+0Hz".
+The volume level as a relative percentage (e.g. "+0%", "-25%", "+100%").
+Positive values increase volume, negative values decrease it. When omitted,
+speech plays at full scale (a +9 dB gain, because Fish Audio's natural
+output is quiet); the relative percentage is applied on top of that level.
 
 .PARAMETER AudioDevice
 The audio output device to speak on, matched with wildcards against the
 render device names (e.g. "*USB*" or "*Voicemeeter In 1*"). When it is not
 specified, or when nothing matches, the standard output device is used.
+
+.PARAMETER ApiKey
+The Fish Audio API key. When omitted, the FISH_API_KEY environment variable,
+FISH_AUDIO_API_KEY environment variable, or the stored preference is used.
+
+.PARAMETER NoCache
+Bypasses the synthesized-audio cache for this invocation.
 
 .PARAMETER PassThru
 When specified, outputs the text being spoken to the pipeline, allowing for
@@ -70,14 +83,17 @@ Interrupts any currently playing or queued speech, speaks the given text
 immediately (blocking), and then resumes the interrupted speech queue.
 This implies synchronous behavior regardless of the -Wait parameter.
 
+.PARAMETER SessionOnly
+Use alternative settings stored in session for preferences.
+
 .EXAMPLE
-Start-TextToSpeech -Lines "Hello World" -Locale "en-US" -Wait
+Start-TextToSpeech -Lines "Hello World" -VoiceId "en-us-voice-id" -Wait
 
 .EXAMPLE
 "Hello World" | say
 
 .EXAMPLE
-say "Hello World" -Rate "+50%" -Pitch "-5Hz"
+say "Hello World" -Rate "+50%" -Volume "-10%"
 
 .EXAMPLE
 say "Alert!" -Force
@@ -104,342 +120,18 @@ function Start-TextToSpeech {
         [string[]] $Lines,
 
         ########################################################################
-        [ValidateSet(
-            'af-ZA-AdriNeural',
-            'af-ZA-WillemNeural',
-            'am-ET-AmehaNeural',
-            'am-ET-MekdesNeural',
-            'ar-AE-FatimaNeural',
-            'ar-AE-HamdanNeural',
-            'ar-BH-AliNeural',
-            'ar-BH-LailaNeural',
-            'ar-DZ-AminaNeural',
-            'ar-DZ-IsmaelNeural',
-            'ar-EG-SalmaNeural',
-            'ar-EG-ShakirNeural',
-            'ar-IQ-BasselNeural',
-            'ar-IQ-RanaNeural',
-            'ar-JO-SanaNeural',
-            'ar-JO-TaimNeural',
-            'ar-KW-FahedNeural',
-            'ar-KW-NouraNeural',
-            'ar-LB-LaylaNeural',
-            'ar-LB-RamiNeural',
-            'ar-LY-ImanNeural',
-            'ar-LY-OmarNeural',
-            'ar-MA-JamalNeural',
-            'ar-MA-MounaNeural',
-            'ar-OM-AbdullahNeural',
-            'ar-OM-AyshaNeural',
-            'ar-QA-AmalNeural',
-            'ar-QA-MoazNeural',
-            'ar-SA-HamedNeural',
-            'ar-SA-ZariyahNeural',
-            'ar-SY-AmanyNeural',
-            'ar-SY-LaithNeural',
-            'ar-TN-HediNeural',
-            'ar-TN-ReemNeural',
-            'ar-YE-MaryamNeural',
-            'ar-YE-SalehNeural',
-            'az-AZ-BabekNeural',
-            'az-AZ-BanuNeural',
-            'bg-BG-BorislavNeural',
-            'bg-BG-KalinaNeural',
-            'bn-BD-NabanitaNeural',
-            'bn-BD-PradeepNeural',
-            'bn-IN-BashkarNeural',
-            'bn-IN-TanishaaNeural',
-            'bs-BA-GoranNeural',
-            'bs-BA-VesnaNeural',
-            'ca-ES-EnricNeural',
-            'ca-ES-JoanaNeural',
-            'cs-CZ-AntoninNeural',
-            'cs-CZ-VlastaNeural',
-            'cy-GB-AledNeural',
-            'cy-GB-NiaNeural',
-            'da-DK-ChristelNeural',
-            'da-DK-JeppeNeural',
-            'de-AT-IngridNeural',
-            'de-AT-JonasNeural',
-            'de-CH-JanNeural',
-            'de-CH-LeniNeural',
-            'de-DE-AmalaNeural',
-            'de-DE-ConradNeural',
-            'de-DE-FlorianMultilingualNeural',
-            'de-DE-KatjaNeural',
-            'de-DE-KillianNeural',
-            'de-DE-SeraphinaMultilingualNeural',
-            'el-GR-AthinaNeural',
-            'el-GR-NestorasNeural',
-            'en-AU-NatashaNeural',
-            'en-AU-WilliamMultilingualNeural',
-            'en-CA-ClaraNeural',
-            'en-CA-LiamNeural',
-            'en-GB-LibbyNeural',
-            'en-GB-MaisieNeural',
-            'en-GB-RyanNeural',
-            'en-GB-SoniaNeural',
-            'en-GB-ThomasNeural',
-            'en-HK-SamNeural',
-            'en-HK-YanNeural',
-            'en-IE-ConnorNeural',
-            'en-IE-EmilyNeural',
-            'en-IN-NeerjaExpressiveNeural',
-            'en-IN-NeerjaNeural',
-            'en-IN-PrabhatNeural',
-            'en-KE-AsiliaNeural',
-            'en-KE-ChilembaNeural',
-            'en-NG-AbeoNeural',
-            'en-NG-EzinneNeural',
-            'en-NZ-MitchellNeural',
-            'en-NZ-MollyNeural',
-            'en-PH-JamesNeural',
-            'en-PH-RosaNeural',
-            'en-SG-LunaNeural',
-            'en-SG-WayneNeural',
-            'en-TZ-ElimuNeural',
-            'en-TZ-ImaniNeural',
-            'en-US-AnaNeural',
-            'en-US-AndrewMultilingualNeural',
-            'en-US-AndrewNeural',
-            'en-US-AriaNeural',
-            'en-US-AvaMultilingualNeural',
-            'en-US-AvaNeural',
-            'en-US-BrianMultilingualNeural',
-            'en-US-BrianNeural',
-            'en-US-ChristopherNeural',
-            'en-US-EmmaMultilingualNeural',
-            'en-US-EmmaNeural',
-            'en-US-EricNeural',
-            'en-US-GuyNeural',
-            'en-US-JennyNeural',
-            'en-US-MichelleNeural',
-            'en-US-RogerNeural',
-            'en-US-SteffanNeural',
-            'en-ZA-LeahNeural',
-            'en-ZA-LukeNeural',
-            'es-AR-ElenaNeural',
-            'es-AR-TomasNeural',
-            'es-BO-MarceloNeural',
-            'es-BO-SofiaNeural',
-            'es-CL-CatalinaNeural',
-            'es-CL-LorenzoNeural',
-            'es-CO-GonzaloNeural',
-            'es-CO-SalomeNeural',
-            'es-CR-JuanNeural',
-            'es-CR-MariaNeural',
-            'es-CU-BelkysNeural',
-            'es-CU-ManuelNeural',
-            'es-DO-EmilioNeural',
-            'es-DO-RamonaNeural',
-            'es-EC-AndreaNeural',
-            'es-EC-LuisNeural',
-            'es-ES-AlvaroNeural',
-            'es-ES-ElviraNeural',
-            'es-ES-XimenaNeural',
-            'es-GQ-JavierNeural',
-            'es-GQ-TeresaNeural',
-            'es-GT-AndresNeural',
-            'es-GT-MartaNeural',
-            'es-HN-CarlosNeural',
-            'es-HN-KarlaNeural',
-            'es-MX-DaliaNeural',
-            'es-MX-JorgeNeural',
-            'es-NI-FedericoNeural',
-            'es-NI-YolandaNeural',
-            'es-PA-MargaritaNeural',
-            'es-PA-RobertoNeural',
-            'es-PE-AlexNeural',
-            'es-PE-CamilaNeural',
-            'es-PR-KarinaNeural',
-            'es-PR-VictorNeural',
-            'es-PY-MarioNeural',
-            'es-PY-TaniaNeural',
-            'es-SV-LorenaNeural',
-            'es-SV-RodrigoNeural',
-            'es-US-AlonsoNeural',
-            'es-US-PalomaNeural',
-            'es-UY-MateoNeural',
-            'es-UY-ValentinaNeural',
-            'es-VE-PaolaNeural',
-            'es-VE-SebastianNeural',
-            'et-EE-AnuNeural',
-            'et-EE-KertNeural',
-            'fa-IR-DilaraNeural',
-            'fa-IR-FaridNeural',
-            'fi-FI-HarriNeural',
-            'fi-FI-NooraNeural',
-            'fil-PH-AngeloNeural',
-            'fil-PH-BlessicaNeural',
-            'fr-BE-CharlineNeural',
-            'fr-BE-GerardNeural',
-            'fr-CA-AntoineNeural',
-            'fr-CA-JeanNeural',
-            'fr-CA-SylvieNeural',
-            'fr-CA-ThierryNeural',
-            'fr-CH-ArianeNeural',
-            'fr-CH-FabriceNeural',
-            'fr-FR-DeniseNeural',
-            'fr-FR-EloiseNeural',
-            'fr-FR-HenriNeural',
-            'fr-FR-RemyMultilingualNeural',
-            'fr-FR-VivienneMultilingualNeural',
-            'ga-IE-ColmNeural',
-            'ga-IE-OrlaNeural',
-            'gl-ES-RoiNeural',
-            'gl-ES-SabelaNeural',
-            'gu-IN-DhwaniNeural',
-            'gu-IN-NiranjanNeural',
-            'he-IL-AvriNeural',
-            'he-IL-HilaNeural',
-            'hi-IN-MadhurNeural',
-            'hi-IN-SwaraNeural',
-            'hr-HR-GabrijelaNeural',
-            'hr-HR-SreckoNeural',
-            'hu-HU-NoemiNeural',
-            'hu-HU-TamasNeural',
-            'id-ID-ArdiNeural',
-            'id-ID-GadisNeural',
-            'is-IS-GudrunNeural',
-            'is-IS-GunnarNeural',
-            'it-IT-DiegoNeural',
-            'it-IT-ElsaNeural',
-            'it-IT-GiuseppeMultilingualNeural',
-            'it-IT-IsabellaNeural',
-            'iu-Cans-CA-SiqiniqNeural',
-            'iu-Cans-CA-TaqqiqNeural',
-            'iu-Latn-CA-SiqiniqNeural',
-            'iu-Latn-CA-TaqqiqNeural',
-            'ja-JP-KeitaNeural',
-            'ja-JP-NanamiNeural',
-            'jv-ID-DimasNeural',
-            'jv-ID-SitiNeural',
-            'ka-GE-EkaNeural',
-            'ka-GE-GiorgiNeural',
-            'kk-KZ-AigulNeural',
-            'kk-KZ-DauletNeural',
-            'km-KH-PisethNeural',
-            'km-KH-SreymomNeural',
-            'kn-IN-GaganNeural',
-            'kn-IN-SapnaNeural',
-            'ko-KR-HyunsuMultilingualNeural',
-            'ko-KR-InJoonNeural',
-            'ko-KR-SunHiNeural',
-            'lo-LA-ChanthavongNeural',
-            'lo-LA-KeomanyNeural',
-            'lt-LT-LeonasNeural',
-            'lt-LT-OnaNeural',
-            'lv-LV-EveritaNeural',
-            'lv-LV-NilsNeural',
-            'mk-MK-AleksandarNeural',
-            'mk-MK-MarijaNeural',
-            'ml-IN-MidhunNeural',
-            'ml-IN-SobhanaNeural',
-            'mn-MN-BataaNeural',
-            'mn-MN-YesuiNeural',
-            'mr-IN-AarohiNeural',
-            'mr-IN-ManoharNeural',
-            'ms-MY-OsmanNeural',
-            'ms-MY-YasminNeural',
-            'mt-MT-GraceNeural',
-            'mt-MT-JosephNeural',
-            'my-MM-NilarNeural',
-            'my-MM-ThihaNeural',
-            'nb-NO-FinnNeural',
-            'nb-NO-PernilleNeural',
-            'ne-NP-HemkalaNeural',
-            'ne-NP-SagarNeural',
-            'nl-BE-ArnaudNeural',
-            'nl-BE-DenaNeural',
-            'nl-NL-ColetteNeural',
-            'nl-NL-FennaNeural',
-            'nl-NL-MaartenNeural',
-            'pl-PL-MarekNeural',
-            'pl-PL-ZofiaNeural',
-            'ps-AF-GulNawazNeural',
-            'ps-AF-LatifaNeural',
-            'pt-BR-AntonioNeural',
-            'pt-BR-FranciscaNeural',
-            'pt-BR-ThalitaMultilingualNeural',
-            'pt-PT-DuarteNeural',
-            'pt-PT-RaquelNeural',
-            'ro-RO-AlinaNeural',
-            'ro-RO-EmilNeural',
-            'ru-RU-DmitryNeural',
-            'ru-RU-SvetlanaNeural',
-            'si-LK-SameeraNeural',
-            'si-LK-ThiliniNeural',
-            'sk-SK-LukasNeural',
-            'sk-SK-ViktoriaNeural',
-            'sl-SI-PetraNeural',
-            'sl-SI-RokNeural',
-            'so-SO-MuuseNeural',
-            'so-SO-UbaxNeural',
-            'sq-AL-AnilaNeural',
-            'sq-AL-IlirNeural',
-            'sr-RS-NicholasNeural',
-            'sr-RS-SophieNeural',
-            'su-ID-JajangNeural',
-            'su-ID-TutiNeural',
-            'sv-SE-MattiasNeural',
-            'sv-SE-SofieNeural',
-            'sw-KE-RafikiNeural',
-            'sw-KE-ZuriNeural',
-            'sw-TZ-DaudiNeural',
-            'sw-TZ-RehemaNeural',
-            'ta-IN-PallaviNeural',
-            'ta-IN-ValluvarNeural',
-            'ta-LK-KumarNeural',
-            'ta-LK-SaranyaNeural',
-            'ta-MY-KaniNeural',
-            'ta-MY-SuryaNeural',
-            'ta-SG-AnbuNeural',
-            'ta-SG-VenbaNeural',
-            'te-IN-MohanNeural',
-            'te-IN-ShrutiNeural',
-            'th-TH-NiwatNeural',
-            'th-TH-PremwadeeNeural',
-            'tr-TR-AhmetNeural',
-            'tr-TR-EmelNeural',
-            'uk-UA-OstapNeural',
-            'uk-UA-PolinaNeural',
-            'ur-IN-GulNeural',
-            'ur-IN-SalmanNeural',
-            'ur-PK-AsadNeural',
-            'ur-PK-UzmaNeural',
-            'uz-UZ-MadinaNeural',
-            'uz-UZ-SardorNeural',
-            'vi-VN-HoaiMyNeural',
-            'vi-VN-NamMinhNeural',
-            'zh-Hans-CN-XiaoxiaoNeural',
-            'zh-Hans-CN-XiaoyiNeural',
-            'zh-Hans-CN-YunjianNeural',
-            'zh-Hans-CN-YunxiNeural',
-            'zh-Hans-CN-YunxiaNeural',
-            'zh-Hans-CN-YunyangNeural',
-            'zh-Hans-CN-liaoning-XiaobeiNeural',
-            'zh-Hans-CN-shaanxi-XiaoniNeural',
-            'zh-HK-HiuGaaiNeural',
-            'zh-HK-HiuMaanNeural',
-            'zh-HK-WanLungNeural',
-            'zh-TW-HsiaoChenNeural',
-            'zh-TW-HsiaoYuNeural',
-            'zh-TW-YunJheNeural',
-            'zu-ZA-ThandoNeural',
-            'zu-ZA-ThembaNeural'
-        )]
         [Parameter(
             Mandatory = $false,
             Position = 1,
-            HelpMessage = 'Name of the voice to use for speech'
+            HelpMessage = 'Fish Audio voice model id'
         )]
-        [string] $VoiceName = $null,
+        [string] $VoiceId = $null,
         ########################################################################
         [Parameter(
             Mandatory = $false,
-            HelpMessage = "The language locale id to use, e.g. 'en-US'"
+            HelpMessage = 'Fish Audio TTS model, e.g. s2.1-pro-free'
         )]
-        [string] $Locale = $null,
+        [string] $Model = $null,
         ########################################################################
         [Parameter(
             Mandatory = $false,
@@ -455,22 +147,28 @@ function Start-TextToSpeech {
         ########################################################################
         [Parameter(
             Mandatory = $false,
-            HelpMessage = 'Pitch shift, e.g. "+0Hz", "-10Hz", "+20Hz"'
-        )]
-        [string] $Pitch = $null,
-        ########################################################################
-        [Parameter(
-            Mandatory = $false,
             HelpMessage = 'Audio output device name or wildcard pattern'
         )]
         [string] $AudioDevice,
         ########################################################################
         [Parameter(
             Mandatory = $false,
+            HelpMessage = 'Fish Audio API key'
+        )]
+        [string] $ApiKey,
+        ########################################################################
+        [Parameter(
+            Mandatory = $false,
+            HelpMessage = 'Bypass the synthesized-audio cache'
+        )]
+        [switch] $NoCache,
+        ########################################################################
+        [Parameter(
+            Mandatory = $false,
             HelpMessage = 'Output the text being spoken to the pipeline'
         )]
         [Alias('pt')]
-        [switch]$PassThru,
+        [switch] $PassThru,
 
         ########################################################################
         [Parameter(
@@ -485,93 +183,85 @@ function Start-TextToSpeech {
             ' then resume interrupted speech'
         )]
         [switch] $Force,
-        ###############################################################################
-        [Parameter(
-            Mandatory = $false,
-            HelpMessage = ('Automatically consent to this installation type and set persistent flag..')
-        )]
-        [switch]$AutoConsent,
-        ###############################################################################
-        [Parameter(
-            Mandatory = $false,
-            HelpMessage = ('Automatically consent to third-party software ' +
-                'installations. Useful for unattended or CI/CD scenarios.')
-        )]
-        [switch]$AutoConsentAllPackages,
-        ###############################################################################
+        ########################################################################
         [Parameter(
             Mandatory = $false,
             HelpMessage = ('Use alternative settings stored in session for ' +
                 'preferences')
         )]
-        [switch]$SessionOnly
+        [switch] $SessionOnly
         ########################################################################
     )
 
-    process {
+    begin {
 
-        if (-not [IO.File]::Exists([IO.Path]::Combine((GenXdev\Get-KnownFolderPath System), 'mfplat.dll'))) {
+        $resolvedApiKey = [GenXdev.Helpers.TextToSpeechSettings]::
+        ResolveApiKey(
+            $ApiKey,
+            (GenXdev\Get-GenXdevPreference `
+                -Name ([GenXdev.Helpers.TextToSpeechSettings]::
+                    ApiKeyPreferenceName) `
+                -SessionOnly:$SessionOnly)
+        )
 
-            # verify administrative privileges are available
-            if (-not (GenXdev\CurrentUserHasElevatedRights)) {
-
-                $json = GenXdev\Copy-IdenticalParamValues `
-                    -BoundParameters $PSBoundParameters `
-                    -FunctionName "GenXdev\EnsureWindowsMediaFeaturePack" |
-                    Microsoft.PowerShell.Utility\ConvertTo-Json -Compress
-
-                GenXdev\Invoke-CommandElevated ([ScriptBlock]::Create(@"
-
-            `$params = '$json' | ConvertFrom-Json -AsHashTable
-            GenXdev\EnsureWindowsMediaFeaturePack @params
-"@)) -JobDescription 'Installing Windows Media Feature Pack';
-
-                return;
-            }
+        $resolvedVoiceId = $VoiceId
+        if ([string]::IsNullOrWhiteSpace($resolvedVoiceId)) {
+            $resolvedVoiceId = GenXdev\Get-GenXdevPreference `
+                -Name ([GenXdev.Helpers.TextToSpeechSettings]::
+                    VoiceIdPreferenceName) `
+                -SessionOnly:$SessionOnly
         }
 
-        if (-not [IO.File]::Exists([IO.Path]::Combine((GenXdev\Get-KnownFolderPath System), 'mfplat.dll'))) {
-
-            throw "Your system is missing the Windows Media Feature Pack which is required for Edge Text-To-Speech."
+        $resolvedModel = $Model
+        if ([string]::IsNullOrWhiteSpace($resolvedModel)) {
+            $resolvedModel = [GenXdev.Helpers.TextToSpeechSettings]::
+            DefaultModel
         }
 
         Microsoft.PowerShell.Utility\Write-Verbose (
-            "Initializing text-to-speech with Locale: $Locale, " +
-            "Voice: $VoiceName, Rate: $Rate, Volume: $Volume, " +
-            "Pitch: $Pitch")
+            "Initializing text-to-speech with Model: $resolvedModel, " +
+            "Voice: $resolvedVoiceId, Rate: $Rate, Volume: $Volume")
 
-        # Configure prosody on the customized synthesizer
-        if ($Rate) {
-            [GenXdev.Helpers.Misc]::SpeechCustomized.SetRate($Rate)
-        }
-        if ($Volume) {
-            [GenXdev.Helpers.Misc]::SpeechCustomized.SetVolume($Volume)
-        }
-        if ($Pitch) {
-            [GenXdev.Helpers.Misc]::SpeechCustomized.SetPitch($Pitch)
-        }
+        $speech = [GenXdev.Helpers.Misc]::SpeechCustomized
+        $speech.SetApiKey($resolvedApiKey)
+        $speech.SetModel($resolvedModel)
+        $speech.SetVoiceId($resolvedVoiceId)
+        $speech.SetCacheEnabled(-not $NoCache)
+
+        # Configure prosody; null values restore the defaults so that
+        # settings do not carry over from a previous invocation
+        $speech.SetRate($Rate)
+        $speech.SetVolume($Volume)
+
+        # reset to the standard output device before matching
+        $speech.SetAudioDevice(-1)
 
         # select the audio output device, so the per-app output device
         # policy of Windows is bypassed for speech
         if (-not [string]::IsNullOrWhiteSpace($AudioDevice)) {
 
-            $device = [GenXdev.Helpers.EdgeTtsSynthesizer]::
+            $device = [GenXdev.Helpers.FishAudioSynthesizer]::
             GetInstalledAudioDevices() |
-            Microsoft.PowerShell.Core\Where-Object { $PSItem.Name -like $AudioDevice } |
+            Microsoft.PowerShell.Core\Where-Object {
+                $PSItem.Name -like $AudioDevice
+            } |
             Microsoft.PowerShell.Utility\Select-Object -First 1
 
             if ($device) {
-                [GenXdev.Helpers.Misc]::SpeechCustomized.SetAudioDevice(
-                    $device.Index)
-                Microsoft.PowerShell.Utility\Write-Verbose "Selected audio device: $($device.Name)"
+                $speech.SetAudioDevice($device.Index)
+                Microsoft.PowerShell.Utility\Write-Verbose (
+                    "Selected audio device: $($device.Name)")
             }
             else {
-                [GenXdev.Helpers.Misc]::SpeechCustomized.SetAudioDevice(-1)
                 Microsoft.PowerShell.Utility\Write-Warning (
                     "No audio device matches '${AudioDevice}', using the " +
                     'standard output device.')
             }
         }
+    }
+
+    process {
+
         @($Lines) | Microsoft.PowerShell.Core\Where-Object {
             # Filter out $null and whitespace-only lines
             $null -ne $PSItem -and '' -ne "$PSItem".Trim()
@@ -589,63 +279,25 @@ function Start-TextToSpeech {
                 Microsoft.PowerShell.Utility\Write-Verbose (
                     "Processing text: $text")
 
-                # Resolve voice: locale + voice name matching
-                if (-not [string]::IsNullOrWhiteSpace($VoiceName) -or
-                    -not [string]::IsNullOrWhiteSpace($Locale)) {
-
-                    $voices = [GenXdev.Helpers.EdgeTtsSynthesizer]::
-                    GetInstalledVoices()
-
-                    if (-not [string]::IsNullOrWhiteSpace($Locale)) {
-                        $voices = $voices |
-                            Microsoft.PowerShell.Core\Where-Object {
-                                $PSItem.Locale -like "$Locale*"
-                            }
-                        }
-
-                        if (-not [string]::IsNullOrWhiteSpace($VoiceName)) {
-                            $voices = $voices |
-                                Microsoft.PowerShell.Core\Where-Object {
-                                    $PSItem.Name -like "*$VoiceName*"
-                                }
-                            }
-
-                            $voice = $voices |
-                                Microsoft.PowerShell.Utility\Select-Object -First 1
-
-                                if ($voice) {
-                                    [GenXdev.Helpers.Misc]::SpeechCustomized.
-                                    SelectVoice($voice)
-                                    Microsoft.PowerShell.Utility\Write-Verbose (
-                                        "Selected voice: $($voice.Name)")
-                                }
-                                else {
-                                    Microsoft.PowerShell.Utility\Write-Warning (
-                                        "No matching voice found for Locale=$Locale" +
-                                        " VoiceName=$VoiceName")
-                                }
-                            }
-
-                            # Speak via the customized synthesizer
-                            if ($PSCmdlet.ShouldProcess($text, 'Speak')) {
-                                if ($Force) {
-                                    $null = [GenXdev.Helpers.Misc]::SpeechCustomized.
-                                    InterruptAndSpeak($text)
-                                }
-                                elseif ($Wait) {
-                                    $null = [GenXdev.Helpers.Misc]::SpeechCustomized.
-                                    Speak($text)
-                                }
-                                else {
-                                    $null = [GenXdev.Helpers.Misc]::SpeechCustomized.
-                                    SpeakAsyncQueued($text)
-                                }
-                            }
-                        }
-                        catch {
-                            Microsoft.PowerShell.Utility\Write-Error (
-                                "Speech synthesis failed: $($PSItem.Exception.Message)")
-                        }
+                if ($PSCmdlet.ShouldProcess($text, 'Speak')) {
+                    if ($Force) {
+                        $null = [GenXdev.Helpers.Misc]::SpeechCustomized.
+                        InterruptAndSpeak($text)
+                    }
+                    elseif ($Wait) {
+                        $null = [GenXdev.Helpers.Misc]::SpeechCustomized.
+                        Speak($text)
+                    }
+                    else {
+                        $null = [GenXdev.Helpers.Misc]::SpeechCustomized.
+                        SpeakAsyncQueued($text)
+                    }
+                }
+            }
+            catch {
+                Microsoft.PowerShell.Utility\Write-Error (
+                    "Speech synthesis failed: $($PSItem.Exception.Message)")
+            }
         }
     }
 

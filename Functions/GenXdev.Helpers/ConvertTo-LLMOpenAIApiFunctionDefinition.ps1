@@ -1,4 +1,4 @@
-<###############################################################################
+﻿<###############################################################################
 .SYNOPSIS
 Converts PowerShell functions to LLM OpenAI API function definitions.
 
@@ -51,6 +51,57 @@ function ConvertTo-LLMOpenAIApiFunctionDefinition {
         # Initialize collection to store the converted function definitions
         [System.Collections.Generic.List[hashtable]] $result = Microsoft.PowerShell.Utility\New-Object 'System.Collections.Generic.List[System.Collections.Hashtable]'
 
+        # Per-module index of the generated cmdlets-meta.json. The published
+        # module's combined .psm1 no longer carries comment-based help, and
+        # building schemas must not walk hundreds of thousands of tokens per
+        # cmdlet. Each module file is read and indexed once per session.
+        if (-not $script:__CmdletMetaJsonCache) {
+            $script:__CmdletMetaJsonCache = @{}
+        }
+
+        # internal helper: returns the generated metadata index for a module,
+        # or $null when the module ships no cmdlets-meta.json
+        function CmdletMetaJsonIndex {
+            param(
+                [string] $ModuleBase
+            )
+
+            if ([string]::IsNullOrWhiteSpace($ModuleBase)) { return $null }
+
+            $metaPath = Microsoft.PowerShell.Management\Join-Path $ModuleBase 'cmdlets-meta.json'
+
+            if (-not $script:__CmdletMetaJsonCache.ContainsKey($metaPath)) {
+
+                $index = $null
+
+                if (Microsoft.PowerShell.Management\Test-Path -LiteralPath $metaPath -PathType Leaf) {
+
+                    try {
+                        $entries = Microsoft.PowerShell.Management\Get-Content `
+                            -LiteralPath $metaPath `
+                            -Raw `
+                            -ErrorAction Stop |
+                            Microsoft.PowerShell.Utility\ConvertFrom-Json -ErrorAction Stop
+
+                        $index = @{}
+                        foreach ($entry in $entries) {
+                            $index[[string]$entry.CmdletName] = $entry
+                        }
+                    }
+                    catch {
+                        Microsoft.PowerShell.Utility\Write-Verbose (
+                            "Could not read '${metaPath}': " +
+                            "$($_.Exception.Message)")
+                        $index = $null
+                    }
+                }
+
+                $script:__CmdletMetaJsonCache[$metaPath] = $index
+            }
+
+            return $script:__CmdletMetaJsonCache[$metaPath]
+        }
+
         Microsoft.PowerShell.Utility\Write-Verbose 'Starting conversion of PowerShell functions to LLM OpenAI API format'
     }
 
@@ -75,11 +126,23 @@ function ConvertTo-LLMOpenAIApiFunctionDefinition {
                     continue
                 }
 
-                # Leverage Get-CmdletMetaData for all parameter metadata,
-                # help messages, output types, and function description.
-                $metaData = GenXdev\Get-CmdletMetaData `
-                    -Name $currentCommand.Name `
-                    -ErrorAction SilentlyContinue
+                # The generated cmdlets-meta.json carries the real help text of
+                # a published module. Fall back to source parsing for modules
+                # that ship no such file, such as non-GenXdev modules.
+                $moduleBase = if ($commandInfo.Module) {
+                    $commandInfo.Module.ModuleBase
+                }
+                else { $null }
+                $metaIndex = CmdletMetaJsonIndex -ModuleBase $moduleBase
+                $metaData = if ($metaIndex -and
+                    $metaIndex.ContainsKey($commandInfo.Name)) {
+                    $metaIndex[$commandInfo.Name]
+                }
+                else {
+                    GenXdev\Get-CmdletMetaData `
+                        -Name $currentCommand.Name `
+                        -ErrorAction SilentlyContinue
+                }
 
                 if ($null -eq $metaData) {
                     Microsoft.PowerShell.Utility\Write-Verbose `

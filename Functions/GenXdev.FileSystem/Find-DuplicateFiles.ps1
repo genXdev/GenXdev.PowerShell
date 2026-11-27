@@ -57,13 +57,7 @@ Optional timeout in seconds for the search operation.
 .PARAMETER AllDrives
 Switch to search across all mounted drives.
 
-.PARAMETER Directory
-Only search for directories instead of files.
-
-.PARAMETER FilesAndDirectories
-Include both files and directories in search results.
-
-.PARAMETER PassThru
+.PARAMETER PassTAndDir
 Output matched items as objects instead of formatted text.
 
 .PARAMETER IncludeAlternateFileStreams
@@ -251,14 +245,6 @@ function Find-DuplicateFiles {
         ########################################################################
         [Parameter(Mandatory = $false, HelpMessage = 'Search across all available drives')]
         [switch] $AllDrives,
-        ########################################################################
-        [Parameter(Mandatory = $false, HelpMessage = 'Search for directories only')]
-        [Alias('dir')]
-        [switch] $Directory,
-        ########################################################################
-        [Parameter(Mandatory = $false, HelpMessage = 'Include both files and directories')]
-        [Alias('both', 'DirectoriesAndFiles')]
-        [switch] $FilesAndDirectories,
         ########################################################################
         [Parameter(Mandatory = $false, HelpMessage = 'Output matched items as objects')]
         [Alias('pt')]

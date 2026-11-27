@@ -1,6 +1,6 @@
 # GenXdev — Cmdlet Reference
 
-Auto-generated cmdlet reference documentation. Last updated: 2026-10-30.
+Auto-generated cmdlet reference documentation. Last updated: 2026-11-27.
 
 ## GenXdev
 
@@ -25,7 +25,7 @@ Auto-generated cmdlet reference documentation. Last updated: 2026-10-30.
 | [Merge-TranslationCache](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Merge-TranslationCache.md) | &nbsp; | Manages the persistent translation cache with batched disk writes per language. |
 | [New-GenXdevMCPToken](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-GenXdevMCPToken.md) | &nbsp; | Generates a secure random Bearer token for GenXdev MCP server     authentication. |
 | [New-LLMAudioChat](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-LLMAudioChat.md) | llmaudiochat | Creates an interactive audio chat session with an LLM model. |
-| [New-LLMTextChat](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-LLMTextChat.md) | llmchat | Starts an interactive text chat session with AI capabilities. |
+| [New-LLMTextChat](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-LLMTextChat.md) | llmchat | &nbsp; |
 | [Receive-RealTimeSpeechToText](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Receive-RealTimeSpeechToText.md) | &nbsp; | Converts real-time audio input to text using Whisper AI model. |
 | [Set-AILLMSettings](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Set-AILLMSettings.md) | llmsettings | Sets the LLM settings for AI operations in GenXdev.AI. |
 | [Set-GenXdevCommandNotFoundAction](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Set-GenXdevCommandNotFoundAction.md) | &nbsp; | Sets up custom command not found handling with optional AI assistance. |
@@ -168,16 +168,21 @@ Auto-generated cmdlet reference documentation. Last updated: 2026-10-30.
 
 | Command | Aliases | Description |
 |:---|:---|:---|
+| [Clear-TextToSpeechCache](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Clear-TextToSpeechCache.md) | &nbsp; | Clears the cached synthesized speech audio. |
+| [Export-TextToSpeech](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Export-TextToSpeech.md) | &nbsp; | Exports text as a spoken audio file using Fish Audio. |
 | [Get-IsSpeaking](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Get-IsSpeaking.md) | iss | Returns true if the text-to-speech engine is speaking. |
+| [Get-TextToSpeechVoice](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Get-TextToSpeechVoice.md) | findvoice | Lists and searches Fish Audio voices for text-to-speech. |
 | [New-MicrosoftShellTab](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-MicrosoftShellTab.md) | x | Creates a new Windows Terminal tab running PowerShell. |
 | [Now](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Now.md) | &nbsp; | Returns the current system date and time as a DateTime object. |
 | [Resume-TextToSpeech](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Resume-TextToSpeech.md) | resumespeech | Resumes text-to-speech output that was previously paused via Suspend-TextToSpeech. |
 | [SayDate](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/SayDate.md) | &nbsp; | Speaks the current date using text-to-speech synthesis. |
 | [SayTime](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/SayTime.md) | &nbsp; | Announces the current time using text-to-speech. |
 | [secondscreen](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/secondscreen.md) | &nbsp; | Sets default second-monitor configuration. |
+| [Set-TextToSpeechApiKey](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Set-TextToSpeechApiKey.md) | &nbsp; | Stores the Fish Audio API key used for text-to-speech. |
+| [Set-TextToSpeechVoice](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Set-TextToSpeechVoice.md) | setvoice | Stores the default Fish Audio voice used by Start-TextToSpeech. |
 | [sidebyside](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/sidebyside.md) | &nbsp; | Sets default side-by-side configuration. |
 | [Start-SnakeGame](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Start-SnakeGame.md) | snake | Starts a simple Snake game in the console. |
-| [Start-TextToSpeech](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Start-TextToSpeech.md) | say | Converts text to speech using Microsoft Edge's neural TTS engine. |
+| [Start-TextToSpeech](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Start-TextToSpeech.md) | say | Converts text to speech using the Fish Audio text-to-speech API. |
 | [Stop-TextToSpeech](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Stop-TextToSpeech.md) | sst | Immediately stops any ongoing text-to-speech output. |
 | [Suspend-TextToSpeech](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Suspend-TextToSpeech.md) | pausespeech | Pauses any ongoing text-to-speech output across all synthesizer instances. |
 | [UtcNow](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/UtcNow.md) | &nbsp; | Gets the current UTC (Coordinated Universal Time) date and time. |

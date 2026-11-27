@@ -8351,6 +8351,18 @@ R</maml:title>
         <maml:uri>https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Get-IsSpeaking.md</maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>
+        <maml:linkText>Clear-TextToSpeechCache</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Export-TextToSpeech</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Get-TextToSpeechVoice</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+      <maml:navigationLink>
         <maml:linkText>New-MicrosoftShellTab</maml:linkText>
         <maml:uri />
       </maml:navigationLink>
@@ -8372,6 +8384,14 @@ R</maml:title>
       </maml:navigationLink>
       <maml:navigationLink>
         <maml:linkText>secondscreen</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Set-TextToSpeechApiKey</maml:linkText>
+        <maml:uri />
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Set-TextToSpeechVoice</maml:linkText>
         <maml:uri />
       </maml:navigationLink>
       <maml:navigationLink>

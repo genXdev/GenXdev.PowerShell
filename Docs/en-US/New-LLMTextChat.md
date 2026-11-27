@@ -4,14 +4,7 @@
 
 ## Synopsis
 
-> Starts an interactive text chat session with AI capabilities.
-
-## Description
-
-Initiates an interactive chat session with AI capabilities, allowing users to add
-or remove PowerShell functions during the conversation and execute PowerShell
-commands. This function provides a comprehensive interface for AI-powered
-conversations with extensive tool integration and customization options.
+> *(No synopsis provided)*
 
 
 ## Syntax
@@ -75,21 +68,6 @@ New-LLMTextChat [[-Instructions] <String>] [[-Attachments] <String[]>] [[-Temper
 | `-NoContext` | Object | ☐ | Disable context usage |
 | `-WithBeamSearchSamplingStrategy` | Object | ☐ | Use beam search sampling strategy |
 | `-OnlyResponses` | Object | ☐ | Return only responses |
-
-## Examples
-
-
-
-```powershell
-New-LLMTextChat -Model "qwen2.5-14b-instruct" -Temperature 0.7 `
-    -Instructions "You are a helpful AI assistant"
-```
-
-
-
-```powershell
-llmchat "Tell me a joke" -Speak -IncludeThoughts
-```
 
 ## Parameter Details
 

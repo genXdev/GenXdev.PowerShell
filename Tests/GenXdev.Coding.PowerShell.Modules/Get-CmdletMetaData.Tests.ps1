@@ -362,3 +362,70 @@ Pester\Describe 'Get-CmdletMetaData — edge cases' -Skip:(-not ($Global:AllowLo
         }
     }
 }
+
+###############################################################################
+Pester\Describe 'Get-CmdletMetaData — comment help association' {
+
+    Pester\BeforeAll {
+
+        # one module file with a cmdlet, a nested helper carrying its own help,
+        # and a later cmdlet without help
+        $Script:TestModuleName = 'GenXdevMetaDataTest_' +
+            [guid]::NewGuid().ToString('N')
+        $Script:TestModulePath = Microsoft.PowerShell.Management\Join-Path `
+            ([System.IO.Path]::GetTempPath()) ($Script:TestModuleName + '.psm1')
+
+        $source = @'
+<#
+.SYNOPSIS
+First function synopsis.
+#>
+function Test-GenXdevWithHelp {
+    param([string] $Name)
+
+    <#
+    .SYNOPSIS
+    Nested helper synopsis.
+    #>
+    function Invoke-NestedHelper {
+        param([string] $Value)
+        $Value
+    }
+
+    Invoke-NestedHelper -Value $Name
+}
+
+function Test-GenXdevWithoutHelp {
+    param([string] $Name)
+    $Name
+}
+'@
+
+        [System.IO.File]::WriteAllText($Script:TestModulePath, $source)
+        Microsoft.PowerShell.Core\Import-Module $Script:TestModulePath -Force
+    }
+
+    Pester\AfterAll {
+        Microsoft.PowerShell.Core\Remove-Module $Script:TestModuleName `
+            -Force -ErrorAction SilentlyContinue
+        Microsoft.PowerShell.Management\Remove-Item `
+            -LiteralPath $Script:TestModulePath -Force -ErrorAction SilentlyContinue
+    }
+
+    Pester\It 'finds the help block directly above its function' {
+
+        $meta = GenXdev\Get-CmdletMetaData -Name 'Test-GenXdevWithHelp'
+
+        $meta.Synopsis | Pester\Should -Be 'First function synopsis.'
+    }
+
+    Pester\It 'does not give a later function the help of a nested helper' {
+
+        # Regression: the nearest .SYNOPSIS above this function belongs to the
+        # nested helper inside the preceding function, not to this cmdlet.
+        $meta = GenXdev\Get-CmdletMetaData -Name 'Test-GenXdevWithoutHelp'
+
+        $meta.Synopsis | Pester\Should -Be ''
+        $meta.Description | Pester\Should -Be ''
+    }
+}

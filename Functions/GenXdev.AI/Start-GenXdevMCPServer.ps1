@@ -205,7 +205,7 @@ function Start-GenXdevMCPServer {
                     }
                     serverInfo      = @{
                         name    = 'GenXdev-PowerShell-MCP-Server'
-                        version = '3.37.0'
+                        version = '3.38.0'
                     }
                 }
             }
@@ -318,7 +318,7 @@ function Start-GenXdevMCPServer {
                             }
                             serverInfo      = @{
                                 name    = 'GenXdev-PowerShell-MCP-Server'
-                                version = '3.37.0'
+                                version = '3.38.0'
                             }
                         }
                     }
@@ -924,13 +924,13 @@ function Start-GenXdevMCPServer {
     function HandleGenXdevMCPServerStdioTransport {
         param(
             [System.IO.TextWriter]$ProtocolOut,
-            [hashtable[]]$Functions,
             [GenXdev.Helpers.ExposedCmdletDefinition[]]$ExposedCmdLets,
             [string[]]$NoConfirmationToolFunctionNames,
             [int]$MaxOutputLength = 75000
         )
 
         $protocolIn = [System.Console]::In
+        $functions = $null
 
         Microsoft.PowerShell.Utility\Write-Host 'Serving the Model Context Protocol on stdin/stdout.' -ForegroundColor Green
         Microsoft.PowerShell.Utility\Write-Host 'No port is opened and no bearer token is consulted: the client that launched this process is the only caller.' -ForegroundColor Gray
@@ -958,9 +958,17 @@ function Start-GenXdevMCPServer {
                     continue
                 }
 
+                # Build the schemas on the first request that needs them,
+                # never before the initialize handshake.
+                if ($null -eq $functions -and
+                    $jsonRequest.method -in @('tools/list', 'tools/call')) {
+                    $functions = GenXdev\ConvertTo-LLMOpenAIApiFunctionDefinition `
+                        -ExposedCmdLets $ExposedCmdLets
+                }
+
                 $responseJson = HandleGenXdevMCPServerMCPRequest `
                     -Request $jsonRequest `
-                    -Functions $Functions `
+                    -Functions $functions `
                     -ExposedCmdLets $ExposedCmdLets `
                     -NoConfirmationToolFunctionNames $NoConfirmationToolFunctionNames `
                     -MaxOutputLength $MaxOutputLength
@@ -1351,6 +1359,18 @@ function Start-GenXdevMCPServer {
             }
         }
 
+        # The stdio transport builds the tool schemas after the initialize
+        # handshake, so a client never waits for schemas before its first
+        # answer.
+        if ($Stdio) {
+            HandleGenXdevMCPServerStdioTransport `
+                -ProtocolOut $protocolOut `
+                -ExposedCmdLets $ExposedCmdLets `
+                -NoConfirmationToolFunctionNames $NoConfirmationToolFunctionNames `
+                -MaxOutputLength $MaxOutputLength
+            return
+        }
+
         # Convert cmdlets to function definitions.  Failing here must not leave
         # the port bound with nothing accepting on it.
         try {
@@ -1362,16 +1382,6 @@ function Start-GenXdevMCPServer {
                 try { $listener.Close() } catch { }
             }
             throw
-        }
-
-        if ($Stdio) {
-            HandleGenXdevMCPServerStdioTransport `
-                -ProtocolOut $protocolOut `
-                -Functions $functions `
-                -ExposedCmdLets $ExposedCmdLets `
-                -NoConfirmationToolFunctionNames $NoConfirmationToolFunctionNames `
-                -MaxOutputLength $MaxOutputLength
-            return
         }
 
         Microsoft.PowerShell.Utility\Write-Host "Server started successfully at http://localhost:$Port" -ForegroundColor Green

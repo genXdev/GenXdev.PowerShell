@@ -1087,6 +1087,13 @@ function Start-AudioTranscription {
                     -BoundParameters $myPSBoundParameters `
                     -FunctionName 'GenXdev\Get-SpeechToText'
 
+                # the parameter copier filters out PassThru as a common parameter,
+                # but srt formatting and -PassThru need SegmentData objects
+                if ($SRT -or $PassThru) {
+
+                    $invocationArguments.Passthru = $true
+                }
+
                 # set language using the resolved language format
                 if ($PSBoundParameters.ContainsKey("LanguageIn")) {
                     $invocationArguments.LanguageIn = (
@@ -1275,6 +1282,13 @@ function Start-AudioTranscription {
             $invocationArguments = GenXdev\Copy-IdenticalParamValues `
                 -BoundParameters $myPSBoundParameters `
                 -FunctionName 'GenXdev\Receive-RealTimeSpeechToText'
+
+            # the parameter copier filters out PassThru as a common parameter,
+            # but srt formatting and -PassThru need SegmentData objects
+            if ($SRT -or $PassThru) {
+
+                $invocationArguments.Passthru = $true
+            }
 
             # set language using the resolved language format
             if ($PSBoundParameters.ContainsKey("LanguageIn")) {

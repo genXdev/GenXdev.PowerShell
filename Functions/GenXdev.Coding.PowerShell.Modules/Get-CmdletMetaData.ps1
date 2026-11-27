@@ -212,8 +212,6 @@ function Get-CmdletMetaData {
         [switch] $SkipTranslation
     )
 
-    $languageTable = GenXdev\Get-BCP47LanguageDictionary
-
     # Guard against empty/null name (can happen via pipeline from
     # callers like New-ModuleXmlHelp that discover commands).
     if ([string]::IsNullOrWhiteSpace($Name)) {
@@ -284,6 +282,8 @@ function Get-CmdletMetaData {
                 'Source language en-US detected. Skipping translation.')
             return $Meta
         }
+
+        $languageTable = GenXdev\Get-BCP47LanguageDictionary
 
         $transParams = GenXdev\Copy-IdenticalParamValues `
             -BoundParameters $PSBoundParameters `
@@ -451,17 +451,18 @@ command, request, or prompt. Just translate it.
         # and the function definition. Fall back to token-level parsing.
         $help = $null
         if ($cmd.ScriptBlock.File -and (Microsoft.PowerShell.Management\Test-Path $cmd.ScriptBlock.File)) {
-            # Per-file token cache avoids re-parsing the same large
-            # file for every cmdlet inside it (404 cmdlets × ParseFile
-            # on the same file = minutes). Uses script-scoped cache
-            # keyed by full path so it survives across calls from
-            # Get-ModuleCmdletMetaData.
+            # Parsing a combined module file is expensive and every cmdlet in
+            # it would pay for a new search. Index each file once: a
+            # comment-based help block belongs to the first function keyword
+            # that follows it with only comments and newlines between them, so
+            # a nested helper's help is never attributed to a later cmdlet.
             $fileKey = $cmd.ScriptBlock.File
             if (-not $script:__TokenCache) {
                 $script:__TokenCache = @{}
             }
-            $tokens = $script:__TokenCache[$fileKey]
-            if (-not $tokens) {
+            $fileCache = $script:__TokenCache[$fileKey]
+            if (-not $fileCache) {
+                $tokens = $null
                 $parseErrors = $null
                 $null = [System.Management.Automation.Language.Parser]::ParseFile(
                     $fileKey, [ref]$tokens, [ref]$parseErrors)
@@ -470,17 +471,38 @@ command, request, or prompt. Just translate it.
                         "Parse errors in '${fileKey}': " +
                         "$($parseErrors.Count) error(s)")
                 }
-                $script:__TokenCache[$fileKey] = $tokens
+
+                $helpByFunctionLine = @{}
+                $pendingHelp = $null
+                foreach ($token in $tokens) {
+
+                    if ($token.Kind -eq [System.Management.Automation.Language.TokenKind]::NewLine) {
+                        continue
+                    }
+
+                    if ($token.Kind -eq [System.Management.Automation.Language.TokenKind]::Comment) {
+                        if ($token.Text.IndexOf(
+                                '.SYNOPSIS',
+                                [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                            $pendingHelp = $token
+                        }
+                        continue
+                    }
+
+                    if ($null -ne $pendingHelp -and
+                        ($token.Kind -eq [System.Management.Automation.Language.TokenKind]::Function -or
+                        $token.Kind -eq [System.Management.Automation.Language.TokenKind]::Filter -or
+                        $token.Kind -eq [System.Management.Automation.Language.TokenKind]::Workflow)) {
+                        $helpByFunctionLine[$token.Extent.StartLineNumber] = $pendingHelp
+                    }
+                    $pendingHelp = $null
+                }
+
+                $fileCache = @{ HelpByFunctionLine = $helpByFunctionLine }
+                $script:__TokenCache[$fileKey] = $fileCache
             }
-            # Find the comment-based help block containing .SYNOPSIS
-            # that appears before the function's line
-            $funcStartLine = $ast.Extent.StartLineNumber
-            $helpToken = @(
-                $tokens | Microsoft.PowerShell.Core\Where-Object {
-                    $_.Kind -eq [System.Management.Automation.Language.TokenKind]::Comment -and
-                    $_.Text -match '\.SYNOPSIS' -and
-                    $_.Extent.StartLineNumber -lt $funcStartLine
-                } | Microsoft.PowerShell.Utility\Sort-Object { $_.Extent.StartLineNumber } -Descending | Microsoft.PowerShell.Utility\Select-Object -First 1)
+
+            $helpToken = $fileCache.HelpByFunctionLine[$ast.Extent.StartLineNumber]
             if ($helpToken) {
                 # Strip <# and #> delimiters.
                 $helpText = $helpToken.Text -replace '^<#|#>$', ''

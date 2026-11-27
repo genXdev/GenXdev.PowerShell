@@ -211,4 +211,47 @@ Pester\Describe 'ConvertTo-LLMOpenAIApiFunctionDefinition' {
                 Pester\Should -Not -Contain $Script:streamSwitchName
         }
     }
+
+    Pester\Context 'Generated cmdlets-meta.json' {
+
+        Pester\It 'Should use the generated metadata for a GenXdev cmdlet' {
+
+            $converted = GenXdev\ConvertTo-LLMOpenAIApiFunctionDefinition `
+                -ExposedCmdLets @(
+                @{
+                    Name          = 'Get-Todoos'
+                    AllowedParams = @('First')
+                    Confirm       = $false
+                }
+            )
+
+            $funcDef = $converted.function
+
+            # the combined .psm1 carries no top-level help; only the
+            # generated json has the real description
+            $funcDef.description | Pester\Should -BeLike 'Shows all todo items*'
+            $funcDef.parameters.properties.Keys |
+                Pester\Should -Contain 'First'
+            $funcDef.parameters.properties.First.type |
+                Pester\Should -Not -BeNullOrEmpty
+        }
+
+        Pester\It 'Should fall back to source metadata without a generated file' {
+
+            $converted = GenXdev\ConvertTo-LLMOpenAIApiFunctionDefinition `
+                -ExposedCmdLets @(
+                @{
+                    Name          = 'Get-ChildItem'
+                    AllowedParams = @('Path=string')
+                    Confirm       = $false
+                }
+            )
+
+            $funcDef = $converted.function
+            $funcDef | Pester\Should -Not -Be $null
+            $funcDef.description | Pester\Should -Not -BeNullOrEmpty
+            $funcDef.parameters.properties.Keys |
+                Pester\Should -Contain 'Path'
+        }
+    }
 }

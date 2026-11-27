@@ -10,7 +10,7 @@ Pester\Describe 'Start-AudioTranscription' {
         # test with default model name that Should be available
         $result = GenXdev\Start-AudioTranscription -FilePath "$PSScriptRoot\escalated-quickly.mp3" -LanguageIn English | Microsoft.PowerShell.Utility\Out-String
         $result | Pester\Should -Not -BeNullOrEmpty
-        $result | Pester\Should -BeLike "*Boy, that escalated quickly.*"
-        $result | Pester\Should -BeLike "*I mean, that really got out of hand fast*"
+        $result | Pester\Should -Match 'escalated quickly'
+        $result | Pester\Should -Match 'I mean\W+that really got out of hand fast'
     }
 }

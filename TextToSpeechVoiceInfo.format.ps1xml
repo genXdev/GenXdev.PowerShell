@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+  <ViewDefinitions>
+    <!-- TextToSpeechVoiceInfo: summary table -->
+    <View>
+      <Name>TextToSpeechVoiceInfo-Table</Name>
+      <ViewSelectedBy>
+        <TypeName>GenXdev.Helpers.TextToSpeechVoiceInfo</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader>
+            <Label>Id</Label>
+            <Width>32</Width>
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Title</Label>
+            <Width>24</Width>
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Languages</Label>
+            <Width>9</Width>
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Sample</Label>
+            <Width>8</Width>
+          </TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem>
+                <PropertyName>Id</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>Title</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>if ($_.Languages) { $_.Languages -join ", " } else { "" }</ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>if ($_.SampleUrl) { "$([char]27)]8;;$($_.SampleUrl)$([char]27)\sample$([char]27)]8;;$([char]27)\" } else { "" }</ScriptBlock>
+              </TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+
+    <!-- TextToSpeechVoiceInfo: list view with full details -->
+    <View>
+      <Name>TextToSpeechVoiceInfo-List</Name>
+      <ViewSelectedBy>
+        <TypeName>GenXdev.Helpers.TextToSpeechVoiceInfo</TypeName>
+      </ViewSelectedBy>
+      <ListControl>
+        <ListEntries>
+          <ListEntry>
+            <ListItems>
+              <ListItem>
+                <Label>Id</Label>
+                <PropertyName>Id</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>Title</Label>
+                <PropertyName>Title</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>Description</Label>
+                <PropertyName>Description</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>Languages</Label>
+                <ScriptBlock>if ($_.Languages) { $_.Languages -join ", " } else { "" }</ScriptBlock>
+              </ListItem>
+              <ListItem>
+                <Label>Tags</Label>
+                <ScriptBlock>if ($_.Tags) { $_.Tags -join ", " } else { "" }</ScriptBlock>
+              </ListItem>
+              <ListItem>
+                <Label>Author</Label>
+                <PropertyName>Author</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>AuthorId</Label>
+                <PropertyName>AuthorId</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>TaskCount</Label>
+                <PropertyName>TaskCount</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>LikeCount</Label>
+                <PropertyName>LikeCount</PropertyName>
+              </ListItem>
+              <ListItem>
+                <Label>Sample</Label>
+                <ScriptBlock>if ($_.SampleUrl) { "$([char]27)]8;;$($_.SampleUrl)$([char]27)\$($_.SampleUrl)$([char]27)]8;;$([char]27)\" } else { "" }</ScriptBlock>
+              </ListItem>
+              <ListItem>
+                <Label>DefaultText</Label>
+                <PropertyName>DefaultText</PropertyName>
+              </ListItem>
+            </ListItems>
+          </ListEntry>
+        </ListEntries>
+      </ListControl>
+    </View>
+
+  </ViewDefinitions>
+</Configuration>

@@ -280,10 +280,34 @@ function Get-AILLMSettings {
             -BoundParameters $PSBoundParameters `
             -FunctionName 'GenXdev\Get-GenXdevPreference'
 
-        # internal helper: finds any LLMQueryType that has been manually configured
+        function HasStoredLLMConfiguration {
+            param(
+                [string]$Type
+            )
+            foreach ($propertyName in @('ApiKey', 'ApiEndpoint')) {
+                $key = "AILLMSettings_${Type}_${propertyName}"
+                try {
+                    $value = GenXdev\Get-GenXdevPreference @getPrefParams `
+                        -Name $key `
+                        -ErrorAction SilentlyContinue
+                    if (-not [string]::IsNullOrWhiteSpace($value)) {
+                        return $true
+                    }
+                }
+                catch {
+                    Microsoft.PowerShell.Utility\Write-Verbose `
+                        "Error checking ${key}: $($_.Exception.Message)"
+                }
+            }
+            return $false
+        }
+
+        # internal helper: finds any other LLMQueryType that has usable stored
+        # settings
         function Get-AnyConfiguredLLMQueryType {
             param(
-                [string]$PreferencesDatabasePath
+                [string]$PreferencesDatabasePath,
+                [string]$ExcludeType
             )
             $allTypes = @(
                 'SimpleIntelligence',
@@ -294,18 +318,10 @@ function Get-AILLMSettings {
                 'ToolUse'
             )
             foreach ($type in $allTypes) {
-                $key = "AILLMSettings_${type}_ManuallyConfigured"
-                try {
-                    $isConfigured = GenXdev\Get-GenXdevPreference @getPrefParams `
-                        -Name $key `
-                        -ErrorAction SilentlyContinue
-                    if ($isConfigured -eq $true -or $isConfigured -eq 'True') {
-                        Microsoft.PowerShell.Utility\Write-Verbose "Found manually configured type: ${type}"
-                        return $type
-                    }
-                }
-                catch {
-                    Microsoft.PowerShell.Utility\Write-Verbose "Error checking ${type}: $($_.Exception.Message)"
+                if ($type -eq $ExcludeType) { continue }
+                if (HasStoredLLMConfiguration -Type $type) {
+                    Microsoft.PowerShell.Utility\Write-Verbose "Found manually configured type: ${type}"
+                    return $type
                 }
             }
             Microsoft.PowerShell.Utility\Write-Verbose 'No manually configured LLMQueryType found'
@@ -555,52 +571,62 @@ function Get-AILLMSettings {
             $result[$propertyName] = $finalValue
         }
 
-        # check if ApiKey is missing — either nothing configured, or defaults
-        # gave model/endpoint but no key to actually make API calls
+        # a missing ApiKey is not by itself "nothing configured": the
+        # transport omits the Authorization header for a blank key, so a
+        # stored endpoint may be a deliberate keyless configuration
         $missingKey = ($null -eq $result.ApiKey)
 
         if ($missingKey -and -not $SessionOnly -and -not $SkipSession -and -not $SuppressAutoPrompt) {
-            # try cross-type fallback whenever ApiKey is missing
-            Microsoft.PowerShell.Utility\Write-Verbose 'ApiKey missing, checking cross-type fallback...'
 
-            $configuredType = Get-AnyConfiguredLLMQueryType `
-                -PreferencesDatabasePath $PreferencesDatabasePath
+            $resolved = HasStoredLLMConfiguration -Type $LLMQueryType
 
-            if ($null -ne $configuredType) {
-                Microsoft.PowerShell.Utility\Write-Verbose "Falling back to configured type: ${configuredType}"
-                $fallbackParams = GenXdev\Copy-IdenticalParamValues `
-                    -BoundParameters $PSBoundParameters `
-                    -FunctionName 'GenXdev\Get-AILLMSettings'
-                $result = GenXdev\Get-AILLMSettings @fallbackParams `
-                    -LLMQueryType $configuredType
+            if (-not $resolved) {
+                # try cross-type fallback when this type has no stored settings
+                Microsoft.PowerShell.Utility\Write-Verbose 'ApiKey missing, checking cross-type fallback...'
+
+                $configuredType = Get-AnyConfiguredLLMQueryType `
+                    -PreferencesDatabasePath $PreferencesDatabasePath `
+                    -ExcludeType $LLMQueryType
+
+                if ($null -ne $configuredType) {
+                    Microsoft.PowerShell.Utility\Write-Verbose "Falling back to configured type: ${configuredType}"
+                    $fallbackParams = GenXdev\Copy-IdenticalParamValues `
+                        -BoundParameters $PSBoundParameters `
+                        -FunctionName 'GenXdev\Get-AILLMSettings'
+                    $result = GenXdev\Get-AILLMSettings @fallbackParams `
+                        -LLMQueryType $configuredType
+                    $resolved = $true
+                }
             }
 
-            # if ApiKey is still null after potential fallback, try interactive
-            if (($null -eq $result.ApiKey) -and [Environment]::UserInteractive) {
-                Microsoft.PowerShell.Utility\Write-Verbose (
-                    'No ApiKey configured, delegating to Set-AILLMSettings -PromptForSettings...'
-                )
+            # auto-configure only when no usable configuration exists anywhere
+            if (-not $resolved) {
+                if ([Environment]::UserInteractive) {
+                    Microsoft.PowerShell.Utility\Write-Verbose (
+                        'No ApiKey configured, delegating to Set-AILLMSettings -PromptForSettings...'
+                    )
 
-                GenXdev\Invoke-AILLMSettingsPrompt `
-                    -LLMQueryType $LLMQueryType `
-                    -PreferencesDatabasePath $PreferencesDatabasePath
+                    GenXdev\Invoke-AILLMSettingsPrompt `
+                        -LLMQueryType $LLMQueryType `
+                        -PreferencesDatabasePath $PreferencesDatabasePath
 
-                # re-resolve settings now that they've been saved
-                Microsoft.PowerShell.Utility\Write-Verbose (
-                    'Re-resolving settings after interactive setup...'
-                )
-                $reResolveParams = GenXdev\Copy-IdenticalParamValues `
-                    -BoundParameters $PSBoundParameters `
-                    -FunctionName 'GenXdev\Get-AILLMSettings'
-                $result = GenXdev\Get-AILLMSettings @reResolveParams
-            }
-            elseif ($null -eq $result.ApiKey) {
-                # non-interactive session with no settings — throw clear error
-                throw ('No LLM settings have been configured. Run ' +
-                    'Set-AILLMSettings -LLMQueryType "SimpleIntelligence" ' +
-                    '-ApiEndpoint "<endpoint>" -ApiKey "<key>" ' +
-                    '-Model "<model>" to configure, or run ' +
-                    'Get-AILLMSettings interactively for guided setup.')
+                    # re-resolve settings now that they've been saved
+                    Microsoft.PowerShell.Utility\Write-Verbose (
+                        'Re-resolving settings after interactive setup...'
+                    )
+                    $reResolveParams = GenXdev\Copy-IdenticalParamValues `
+                        -BoundParameters $PSBoundParameters `
+                        -FunctionName 'GenXdev\Get-AILLMSettings'
+                    $result = GenXdev\Get-AILLMSettings @reResolveParams
+                }
+                else {
+                    # non-interactive session with no settings — throw clear error
+                    throw ('No LLM settings have been configured. Run ' +
+                        'Set-AILLMSettings -LLMQueryType "SimpleIntelligence" ' +
+                        '-ApiEndpoint "<endpoint>" -ApiKey "<key>" ' +
+                        '-Model "<model>" to configure, or run ' +
+                        'Get-AILLMSettings interactively for guided setup.')
+                }
             }
         }
     }

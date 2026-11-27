@@ -1,32 +1,35 @@
 using System.Collections.Concurrent;
-using EdgeTTS.DotNet;
+using FishAudio;
+using Microsoft.Extensions.AI;
 using NAudio.Wave;
+
+#pragma warning disable MEAI001 // experimental text-to-speech API
 
 namespace GenXdev.Helpers
 {
     /// <summary>
-    /// Provides static text-to-speech instances backed by Microsoft Edge's
-    /// neural TTS engine and NAudio for audio playback.
+    /// Provides static text-to-speech instances backed by the Fish Audio
+    /// API and NAudio for audio playback.
     /// </summary>
     public static class Misc
     {
         /// <summary>
-        /// Default TTS synthesizer (uses Edge's default voice).
+        /// Default TTS synthesizer.
         /// </summary>
-        public static EdgeTtsSynthesizer Speech = new();
+        public static FishAudioSynthesizer Speech = new();
 
         /// <summary>
-        /// Customizable TTS synthesizer – voice, rate, volume
-        /// and pitch can be set before speaking.
+        /// Customizable TTS synthesizer – voice, rate and volume can be
+        /// set before speaking.
         /// </summary>
-        public static EdgeTtsSynthesizer SpeechCustomized =
+        public static FishAudioSynthesizer SpeechCustomized =
             new();
 
         /// <summary>
         /// Emergency TTS synthesizer – used by <c>Start-TextToSpeech -Force</c>
         /// to speak urgent text without disturbing the main queue.
         /// </summary>
-        public static EdgeTtsSynthesizer EmergencySpeech =
+        public static FishAudioSynthesizer EmergencySpeech =
             new();
 
         // -- global pause / resume (across all three instances) -------------
@@ -40,10 +43,9 @@ namespace GenXdev.Helpers
 
         /// <summary>
         /// Pause audio on whichever synthesizer is currently producing
-        /// sound — queued speech, force-interrupted speech, or the
-        /// default instance.  Safe to call when nothing is playing
-        /// (no-op).  Sets <see cref="IsUserPaused"/> so that a
-        /// subsequent <c>-Force</c> call won't auto-resume.
+        /// sound.  Safe to call when nothing is playing (no-op).  Sets
+        /// <see cref="IsUserPaused"/> so that a subsequent <c>-Force</c>
+        /// call won't auto-resume.
         /// </summary>
         public static void PauseAllSpeech()
         {
@@ -55,9 +57,7 @@ namespace GenXdev.Helpers
 
         /// <summary>
         /// Resume audio on whichever synthesizer was paused via
-        /// <see cref="PauseAllSpeech"/>.  Only the instance that
-        /// actually has a paused <c>_currentOutput</c> will wake up;
-        /// the other two are harmless no-ops.  Clears
+        /// <see cref="PauseAllSpeech"/>.  Clears
         /// <see cref="IsUserPaused"/>.
         /// </summary>
         public static void ResumeAllSpeech()
@@ -70,26 +70,13 @@ namespace GenXdev.Helpers
     }
 
     // -----------------------------------------------------------------------
-    // Voice metadata (replaces System.Speech InstalledVoice / VoiceInfo)
+    // Audio device metadata
     // -----------------------------------------------------------------------
-
-    /// <summary>
-    /// Metadata for an available Edge TTS voice.  The <c>Name</c>
-    /// property provides backward-compatibility with the old
-    /// <c>.VoiceInfo.Name</c> pattern used in PowerShell scripts.
-    /// </summary>
-    public class VoiceInfo
-    {
-        public string ShortName { get; internal set; }
-        public string Locale { get; internal set; }
-        public string Gender { get; internal set; }
-        public string Name => ShortName; // backward compat
-    }
 
     /// <summary>
     /// Metadata for a render device that <c>WaveOut</c> can play to.
     /// The <c>Index</c> is the value for
-    /// <c>EdgeTtsSynthesizer.SetAudioDevice</c>.
+    /// <c>FishAudioSynthesizer.SetAudioDevice</c>.
     /// </summary>
     public class AudioDeviceInfo
     {
@@ -98,44 +85,45 @@ namespace GenXdev.Helpers
     }
 
     // -----------------------------------------------------------------------
-    // EdgeTTS synthesizer wrapper
+    // Fish Audio synthesizer wrapper
     // -----------------------------------------------------------------------
 
     /// <summary>
-    /// Wraps EdgeTTS.DotNet and NAudio into an API surface compatible
-    /// with the legacy <c>SpeechSynthesizer</c> calls used by
-    /// <c>Start-TextToSpeech</c>, <c>Stop-TextToSpeech</c>
-    /// and <c>Get-IsSpeaking</c>.
+    /// Wraps Fish Audio and NAudio into an API surface compatible
+    /// with the calls used by <c>Start-TextToSpeech</c>,
+    /// <c>Stop-TextToSpeech</c> and <c>Get-IsSpeaking</c>.
     /// </summary>
-    public class EdgeTtsSynthesizer : IDisposable
+    public class FishAudioSynthesizer : IDisposable
     {
         /// <summary>Lightweight record for queued speech items.</summary>
         private readonly record struct SpeechItem(
-            string Text, string Voice, string Rate, string Volume, string Pitch,
-            int Device);
+            string Text, string Voice, string Rate, string Volume,
+            string Model, bool UseCache, int Device);
 
         private readonly Lock _gate = new();
 
-        // -- queue-based speech (replaces _queueSemaphore + _globalCancel) --
+        // -- queue-based speech --
         private readonly ConcurrentQueue<SpeechItem> _speechQueue = new();
         private readonly SemaphoreSlim _queueSignal = new(0, int.MaxValue);
         private CancellationTokenSource _queueCts;
         private bool _queueActive; // guarded by _gate
 
         // -- settings / state --
-        private string _voice = "en-US-AriaNeural";
+        private string _apiKey;
+        private string _model = TextToSpeechSettings.DefaultModel;
+        private string _voice; // Fish Audio voice model id
         private string _rate = "+0%";
-        private string _volume = "+0%";
-        private string _pitch = "+0Hz";
+        private string _volume; // null means the full-scale default gain
         private int _device = -1;
+        private bool _useCache = true;
         private CancellationTokenSource _activeCts;
         private WaveOut _currentOutput; // guarded by _gate
         private bool _disposed;
 
-        // -- preload (eliminates EdgeTTS API latency between sentences) --
-        private WaveOut _preloadedOutput;  // guarded by _gate
-        private Mp3FileReader _preloadedReader; // guarded by _gate
-        private MemoryStream _preloadedStream;   // guarded by _gate
+        // -- preload (eliminates API latency between sentences) --
+        private WaveOut _preloadedOutput;          // guarded by _gate
+        private WaveFileReader _preloadedReader;   // guarded by _gate
+        private MemoryStream _preloadedStream;     // guarded by _gate
 
         /// <summary>True while audio is playing.</summary>
         public bool IsSpeaking
@@ -157,24 +145,58 @@ namespace GenXdev.Helpers
 
         // -- configuration setters ------------------------------------------
 
-        public void SetVoice(string voice)
+        public void SetApiKey(string apiKey)
         {
-            lock (_gate) { _voice = voice; }
+            lock (_gate) { _apiKey = apiKey; }
+        }
+
+        public void SetModel(string model)
+        {
+            lock (_gate)
+            {
+                _model = string.IsNullOrWhiteSpace(model)
+                    ? TextToSpeechSettings.DefaultModel
+                    : model;
+            }
+        }
+
+        /// <summary>
+        /// Sets the Fish Audio voice model id.  <c>null</c> uses the
+        /// Fish Audio default voice.
+        /// </summary>
+        public void SetVoiceId(string voiceId)
+        {
+            lock (_gate)
+            {
+                _voice = string.IsNullOrWhiteSpace(voiceId)
+                    ? null
+                    : voiceId;
+            }
         }
 
         public void SetRate(string rate)
         {
-            lock (_gate) { _rate = rate; }
+            lock (_gate)
+            {
+                _rate = string.IsNullOrWhiteSpace(rate) ? "+0%" : rate;
+            }
         }
 
+        /// <summary>
+        /// Sets the relative volume.  <c>null</c> uses the full-scale
+        /// default gain; <c>'+0%'</c> is the same level.
+        /// </summary>
         public void SetVolume(string volume)
         {
-            lock (_gate) { _volume = volume; }
+            lock (_gate)
+            {
+                _volume = string.IsNullOrWhiteSpace(volume) ? null : volume;
+            }
         }
 
-        public void SetPitch(string pitch)
+        public void SetCacheEnabled(bool enabled)
         {
-            lock (_gate) { _pitch = pitch; }
+            lock (_gate) { _useCache = enabled; }
         }
 
         /// <summary>
@@ -189,45 +211,31 @@ namespace GenXdev.Helpers
         /// <summary>
         /// Copies voice/prosody/device settings to another synthesizer.
         /// </summary>
-        public void CopySettingsTo(EdgeTtsSynthesizer other)
+        public void CopySettingsTo(FishAudioSynthesizer other)
         {
-            string v, r, vol, p;
+            string apiKey, model, voice, rate, volume;
+            bool useCache;
             int dev;
             lock (_gate)
             {
-                v = _voice; r = _rate; vol = _volume; p = _pitch;
+                apiKey = _apiKey;
+                model = _model;
+                voice = _voice;
+                rate = _rate;
+                volume = _volume;
+                useCache = _useCache;
                 dev = _device;
             }
-            other.SetVoice(v);
-            other.SetRate(r);
-            other.SetVolume(vol);
-            other.SetPitch(p);
+            other.SetApiKey(apiKey);
+            other.SetModel(model);
+            other.SetVoiceId(voice);
+            other.SetRate(rate);
+            other.SetVolume(volume);
+            other.SetCacheEnabled(useCache);
             other.SetAudioDevice(dev);
         }
 
-        // -- voice discovery ------------------------------------------------
-
-        /// <summary>Returns all Edge TTS voices (blocks).</summary>
-        public static List<VoiceInfo> GetInstalledVoices()
-        {
-            var t = EdgeTTS.DotNet.Voices.ListVoicesAsync();
-            t.Wait();
-            return [.. t.Result.Select(v => new VoiceInfo
-            {
-                ShortName = v.ShortName,
-                Locale = v.Locale,
-                Gender = v.Gender
-            })];
-        }
-
-        /// <summary>
-        /// Select a voice from the list returned by
-        /// <see cref="GetInstalledVoices"/>.
-        /// </summary>
-        public void SelectVoice(VoiceInfo voice)
-        {
-            if (voice != null) SetVoice(voice.ShortName);
-        }
+        // -- audio devices --------------------------------------------------
 
         /// <summary>
         /// Returns all render devices that can be played to, in
@@ -251,8 +259,8 @@ namespace GenXdev.Helpers
 
         /// <summary>
         /// Splits text on sentence boundaries (., !, ?) and line-breaks,
-        /// trims each chunk, and discards empty ones.  This keeps Edge TTS
-        /// responsive by avoiding huge single MP3 files.
+        /// trims each chunk, and discards empty ones.  This keeps playback
+        /// responsive and cancellable.
         /// </summary>
         public static IEnumerable<string> SplitText(string text)
         {
@@ -290,19 +298,21 @@ namespace GenXdev.Helpers
         /// </summary>
         public void SpeakAsync(string text)
         {
-            string voice, rate, volume, pitch;
+            string voice, rate, volume, model;
+            bool useCache;
             int device;
             CancellationToken token;
             lock (_gate)
             {
                 if (_disposed)
                     throw new ObjectDisposedException(
-                        nameof(EdgeTtsSynthesizer));
+                        nameof(FishAudioSynthesizer));
 
                 voice = _voice;
                 rate = _rate;
                 volume = _volume;
-                pitch = _pitch;
+                model = _model;
+                useCache = _useCache;
                 device = _device;
 
                 _activeCts?.Cancel();
@@ -316,7 +326,7 @@ namespace GenXdev.Helpers
                 try
                 {
                     await SpeakCoreAsync(text, voice, rate, volume,
-                        pitch, device, wait: false, token);
+                        model, useCache, device, wait: false, token);
                 }
                 catch (OperationCanceledException) { }
                 catch (Exception)
@@ -337,7 +347,7 @@ namespace GenXdev.Helpers
             }, token);
         }
 
-        // -- speak (queued, like old System.Speech) -------------------------
+        // -- speak (queued) -------------------------------------------------
 
         /// <summary>
         /// Enqueue text to speak after any currently-playing speech
@@ -345,22 +355,22 @@ namespace GenXdev.Helpers
         /// cancelling each other.  A single background processor drains
         /// the queue so that <see cref="SpeakAsyncCancelAll"/> can
         /// atomically clear it.
-        /// The input text is split on sentence boundaries so each
-        /// chunk is a small, quick-to-cancel MP3.
         /// </summary>
         public void SpeakAsyncQueued(string text)
         {
-            string voice, rate, volume, pitch;
+            string voice, rate, volume, model;
+            bool useCache;
             int device;
             lock (_gate)
             {
                 if (_disposed)
                     throw new ObjectDisposedException(
-                        nameof(EdgeTtsSynthesizer));
+                        nameof(FishAudioSynthesizer));
                 voice = _voice;
                 rate = _rate;
                 volume = _volume;
-                pitch = _pitch;
+                model = _model;
+                useCache = _useCache;
                 device = _device;
             }
 
@@ -368,8 +378,8 @@ namespace GenXdev.Helpers
             foreach (var chunk in SplitText(text))
             {
                 _speechQueue.Enqueue(
-                    new SpeechItem(chunk, voice, rate, volume, pitch,
-                        device));
+                    new SpeechItem(chunk, voice, rate, volume, model,
+                        useCache, device));
                 count++;
             }
 
@@ -430,18 +440,14 @@ namespace GenXdev.Helpers
                             _activeCts = cts;
                         }
 
-                        // -- preload the NEXT item while we play
-                        //    the current one -----------------------
                         Task nextPreload = null;
-                        if (_speechQueue.TryPeek(out var nextItem))
-                            nextPreload = PreloadAsync(nextItem, cts.Token);
 
                         try
                         {
                             // Take ownership of any preloaded
                             // (paused) audio from previous iteration
                             WaveOut preOut;
-                            Mp3FileReader preRdr;
+                            WaveFileReader preRdr;
                             MemoryStream preStm;
                             lock (_gate)
                             {
@@ -453,6 +459,11 @@ namespace GenXdev.Helpers
                                 _preloadedStream = null;
                             }
 
+                            // -- preload the NEXT item while we play
+                            //    the current one -----------------------
+                            if (_speechQueue.TryPeek(out var nextItem))
+                                nextPreload = PreloadAsync(nextItem, cts.Token);
+
                             if (preOut != null)
                             {
                                 // Resume — instant, no API latency
@@ -463,8 +474,8 @@ namespace GenXdev.Helpers
                             {
                                 await SpeakCoreAsync(
                                     item.Text, item.Voice, item.Rate,
-                                    item.Volume, item.Pitch, item.Device,
-                                    wait: true, cts.Token);
+                                    item.Volume, item.Model, item.UseCache,
+                                    item.Device, wait: true, cts.Token);
                             }
                         }
                         catch (OperationCanceledException) { }
@@ -501,61 +512,65 @@ namespace GenXdev.Helpers
         }
 
         /// <summary>
-        /// Preload the next sentence: synthesize via EdgeTTS to a temp
-        /// file, load into a MemoryStream (deleting the file immediately),
-        /// then create a NAudio WaveOut, Play and immediately Pause.
-        /// The paused output stays in memory — no lingering temp file.
+        /// Synthesizes one queued sentence and prepares it as a paused
+        /// <c>WaveOut</c>, ready to resume without API latency.
         /// </summary>
-        private async Task PreloadAsync(SpeechItem item, CancellationToken token)
+        private async Task PreloadAsync(
+            SpeechItem item, CancellationToken token)
         {
-            string tempFile = null;
             try
             {
-                var communicate = new Communicate(
-                    item.Text, voice: item.Voice,
-                    rate: item.Rate, volume: item.Volume,
-                    pitch: item.Pitch);
+                var audio = await SynthesizeAsync(
+                    item.Text, item.Model, item.Voice, item.Rate,
+                    item.Volume, "wav", item.UseCache, token)
+                    .ConfigureAwait(false);
 
-                tempFile = Path.GetTempFileName() + ".mp3";
-                await communicate.SaveAsync(tempFile, token);
-
-                if (new FileInfo(tempFile).Length == 0)
-                    return;
-
-                // Load into memory, delete temp file immediately
-                var stream = new MemoryStream(
-                    await File.ReadAllBytesAsync(tempFile, token));
-                File.Delete(tempFile);
-                tempFile = null;
-
-                var reader = new Mp3FileReader(stream);
+                var stream = new MemoryStream(audio);
+                var reader = new WaveFileReader(stream);
                 var output = new WaveOut { DeviceNumber = item.Device };
-                output.Init(reader);
-                output.Play();
-                output.Pause(); // buffered, ready to resume
 
+                try
+                {
+                    output.Init(reader);
+                    output.Play();
+                    output.Pause(); // buffered, ready to resume
+                }
+                catch
+                {
+                    output.Dispose();
+                    reader.Dispose();
+                    stream.Dispose();
+                    throw;
+                }
+
+                var stored = false;
                 lock (_gate)
                 {
-                    DisposePreloaded(); // discard stale
-                    _preloadedOutput = output;
-                    _preloadedReader = reader;
-                    _preloadedStream = stream;
+                    // Do not leave a stale preload behind after a stop
+                    if (!token.IsCancellationRequested)
+                    {
+                        DisposePreloaded(); // discard stale
+                        _preloadedOutput = output;
+                        _preloadedReader = reader;
+                        _preloadedStream = stream;
+                        stored = true;
+                    }
+                }
+
+                if (!stored)
+                {
+                    output.Dispose();
+                    reader.Dispose();
+                    stream.Dispose();
                 }
             }
             catch (OperationCanceledException) { }
             catch { }
-            finally
-            {
-                if (tempFile != null)
-                {
-                    try { File.Delete(tempFile); } catch { }
-                }
-            }
         }
 
         /// <summary>Resume a preloaded (paused) output and wait for it.</summary>
         private void PlayPreloaded(
-            WaveOut output, Mp3FileReader reader,
+            WaveOut output, WaveFileReader reader,
             MemoryStream stream, CancellationToken token)
         {
             lock (_gate) { _currentOutput = output; }
@@ -721,19 +736,21 @@ namespace GenXdev.Helpers
 
         private void SpeakInternal(string text, bool wait)
         {
-            string voice, rate, volume, pitch;
+            string voice, rate, volume, model;
+            bool useCache;
             int device;
             CancellationToken token;
             lock (_gate)
             {
                 if (_disposed)
                     throw new ObjectDisposedException(
-                        nameof(EdgeTtsSynthesizer));
+                        nameof(FishAudioSynthesizer));
 
                 voice = _voice;
                 rate = _rate;
                 volume = _volume;
-                pitch = _pitch;
+                model = _model;
+                useCache = _useCache;
                 device = _device;
 
                 _activeCts?.Cancel();
@@ -745,7 +762,8 @@ namespace GenXdev.Helpers
             try
             {
                 SpeakCoreAsync(text, voice, rate, volume,
-                    pitch, device, wait, token).GetAwaiter().GetResult();
+                    model, useCache, device, wait, token)
+                    .GetAwaiter().GetResult();
             }
             catch (OperationCanceledException) { }
             finally
@@ -764,95 +782,178 @@ namespace GenXdev.Helpers
 
         private async Task SpeakCoreAsync(
             string text, string voice, string rate,
-            string volume, string pitch, int device,
+            string volume, string model, bool useCache, int device,
             bool wait, CancellationToken token)
         {
-            string tempFile = null;
-            try
-            {
-                var communicate = new Communicate(
-                    text,
-                    voice: voice,
-                    rate: rate,
-                    volume: volume,
-                    pitch: pitch);
+            var audio = await SynthesizeAsync(
+                text, model, voice, rate, volume, "wav", useCache, token)
+                .ConfigureAwait(false);
 
-                tempFile = Path.GetTempFileName() + ".mp3";
-                await communicate.SaveAsync(tempFile, token);
+            if (token.IsCancellationRequested)
+                return;
 
-                if (new FileInfo(tempFile).Length == 0)
-                {
-                    return;
-                }
-
-                PlayAudioFile(tempFile, token, wait, device);
-                tempFile = null; // ownership transferred to PlayAudioFile
-            }
-            catch (OperationCanceledException) { }
-            finally
-            {
-                if (tempFile != null)
-                {
-                    try { File.Delete(tempFile); } catch { }
-                }
-            }
+            PlayAudioStream(audio, token, wait, device);
         }
 
-        private void PlayAudioFile(
-            string filePath, CancellationToken token, bool wait,
-            int device)
+        /// <summary>
+        /// Synthesizes text to audio bytes, using the cache when enabled.
+        /// </summary>
+        private async Task<byte[]> SynthesizeAsync(
+            string text, string model, string voiceId, string rate,
+            string volume, string format, bool useCache,
+            CancellationToken token)
         {
-            var reader = new AudioFileReader(filePath);
+            string apiKey;
+            lock (_gate) { apiKey = _apiKey; }
+
+            using var client = TextToSpeechSettings.CreateClient(apiKey);
+
+            return await SynthesizeAsync(
+                client, text, model, voiceId, rate, volume, format,
+                useCache, token).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Synthesizes text with an existing client, using the cache when
+        /// enabled.
+        /// </summary>
+        private static async Task<byte[]> SynthesizeAsync(
+            FishAudioClient client, string text, string model,
+            string voiceId, string rate, string volume, string format,
+            bool useCache, CancellationToken token)
+        {
+            var modelId = string.IsNullOrWhiteSpace(model)
+                ? TextToSpeechSettings.DefaultModel
+                : model.Trim();
+
+            var audioFormat = (format ?? string.Empty).Trim()
+                .TrimStart('.').ToLowerInvariant();
+
+            var referenceId = string.IsNullOrWhiteSpace(voiceId)
+                ? null
+                : voiceId.Trim();
+
+            var speed = TextToSpeechSettings.ToSpeed(rate) ?? 1f;
+            var volumeDb = TextToSpeechSettings.ResolveVolumeDb(volume);
+
+            var cacheKey = TextToSpeechAudioCache.BuildKey(
+                modelId, referenceId, speed, volumeDb, audioFormat, text);
+
+            if (useCache && TextToSpeechAudioCache.TryGet(
+                cacheKey, audioFormat, out var cached))
+            {
+                return cached;
+            }
+
+            var options = new TextToSpeechOptions
+            {
+                ModelId = modelId,
+                AudioFormat = audioFormat,
+                Speed = speed,
+                Volume = volumeDb
+            };
+
+            if (referenceId != null)
+                options.VoiceId = referenceId;
+
+            var response = await ((ITextToSpeechClient)client)
+                .GetAudioAsync(text, options, token)
+                .ConfigureAwait(false);
+
+            var content = response?.Contents?
+                .OfType<DataContent>().FirstOrDefault();
+
+            if (content == null || content.Data.Length == 0)
+                throw new InvalidOperationException(
+                    "Fish Audio returned no audio data.");
+
+            var audio = content.Data.ToArray();
+
+            if (useCache)
+                TextToSpeechAudioCache.Put(cacheKey, audioFormat, audio);
+
+            return audio;
+        }
+
+        /// <summary>
+        /// Synthesizes text and writes it to a .wav or .mp3 file.
+        /// </summary>
+        public static void SynthesizeToFile(
+            string apiKey, string model, string voiceId, string rate,
+            string volume, string format, string text, string filePath,
+            bool useCache)
+        {
+            using var client = TextToSpeechSettings.CreateClient(apiKey);
+
+            var audio = SynthesizeAsync(
+                client, text, model, voiceId, rate, volume, format,
+                useCache, CancellationToken.None).GetAwaiter().GetResult();
+
+            File.WriteAllBytes(filePath, audio);
+        }
+
+        private void PlayAudioStream(
+            byte[] audio, CancellationToken token, bool wait, int device)
+        {
+            var stream = new MemoryStream(audio);
+            var reader = new WaveFileReader(stream);
             var output = new WaveOut { DeviceNumber = device };
-            output.Init(reader);
+
+            try
+            {
+                output.Init(reader);
+            }
+            catch
+            {
+                output.Dispose();
+                reader.Dispose();
+                stream.Dispose();
+                throw;
+            }
 
             if (wait)
-                PlaySync(output, reader, filePath, token);
+                PlaySync(output, reader, stream, token);
             else
-                PlayAsync(output, reader, filePath, token);
+                PlayAsync(output, reader, stream, token);
         }
 
         private void PlaySync(
-            WaveOut output, AudioFileReader reader,
-            string filePath, CancellationToken token)
+            WaveOut output, WaveFileReader reader,
+            MemoryStream stream, CancellationToken token)
         {
             // Track the output so PauseSpeech/ResumeSpeech can control it.
             lock (_gate) { _currentOutput = output; }
 
             try
             {
-                using (reader)
+                var stopped = new ManualResetEventSlim(false);
+                output.PlaybackStopped += (_, _) => stopped.Set();
+                output.Play();
+
+                while (output.PlaybackState == PlaybackState.Playing &&
+                       !token.IsCancellationRequested)
                 {
-                    var stopped = new ManualResetEventSlim(false);
-                    output.PlaybackStopped += (_, _) => stopped.Set();
-                    output.Play();
-
-                    while (output.PlaybackState == PlaybackState.Playing &&
-                           !token.IsCancellationRequested)
-                    {
-                        Thread.Sleep(50);
-                    }
-
-                    if (token.IsCancellationRequested)
-                        output.Stop();
-
-                    // Wait for PlaybackStopped with generous timeout
-                    stopped.Wait(TimeSpan.FromSeconds(60), token);
+                    Thread.Sleep(50);
                 }
+
+                if (token.IsCancellationRequested)
+                    output.Stop();
+
+                // Wait for PlaybackStopped with generous timeout
+                stopped.Wait(TimeSpan.FromSeconds(60), token);
             }
             finally
             {
                 lock (_gate) { _currentOutput = null; }
-                output.Dispose();
+                try { output.Dispose(); } catch { }
+                try { reader.Dispose(); } catch { }
+                try { stream.Dispose(); } catch { }
             }
-
-            // Safe to delete now — playback is done
-            try { File.Delete(filePath); } catch { }
         }
 
         private void PlayAsync(
-            WaveOut output, AudioFileReader reader,
-            string filePath, CancellationToken token)
+            WaveOut output, WaveFileReader reader,
+            MemoryStream stream, CancellationToken token)
         {
             // Track the output so PauseSpeech/ResumeSpeech can control it.
             lock (_gate) { _currentOutput = output; }
@@ -860,7 +961,7 @@ namespace GenXdev.Helpers
             // NO using blocks — cleanup on PlaybackStopped or cancel
             var capturedOutput = output;
             var capturedReader = reader;
-            var capturedPath = filePath;
+            var capturedStream = stream;
 
             var ctr = token.Register(() =>
             {
@@ -872,7 +973,7 @@ namespace GenXdev.Helpers
                 ctr.Dispose();
                 try { capturedOutput.Dispose(); } catch { }
                 try { capturedReader.Dispose(); } catch { }
-                try { File.Delete(capturedPath); } catch { }
+                try { capturedStream.Dispose(); } catch { }
                 lock (_gate) { _currentOutput = null; }
             };
 
