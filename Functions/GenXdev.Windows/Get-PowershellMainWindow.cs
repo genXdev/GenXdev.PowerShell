@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Management.Automation;
 
 namespace GenXdev.Windows
@@ -84,7 +85,9 @@ Retrieves the WindowObj for the current PowerShell terminal window.
 
             if (mainWindow == null)
             {
-                return;
+                realProcess = InvokeScript<Process>("Get-Process WindowsTerminal | Sort-Object -Property StartTime | Select -First 1");
+                var mainWindows = GenXdev.Helpers.WindowObj.GetMainWindow(realProcess);
+                mainWindow = mainWindows.FirstOrDefault();
             }
 
             WriteVerbose($"Successfully retrieved main window handle: {((dynamic)mainWindow).Handle}\r\nTitle: {((dynamic)mainWindow).Title}");

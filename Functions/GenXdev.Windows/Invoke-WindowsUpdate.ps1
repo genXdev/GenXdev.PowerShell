@@ -948,26 +948,93 @@ function Invoke-WindowsUpdate {
             return
         }
 
+        function WaitForUpdateJob {
+
+            param(
+                [Parameter(Mandatory = $true)]
+                $Job,
+
+                [Parameter(Mandatory = $true)]
+                [string] $Activity,
+
+                [Parameter(Mandatory = $true)]
+                [string] $Action,
+
+                [switch] $NoBanner
+            )
+
+            $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+
+            $totalUpdates = $Job.Updates.Count
+
+            while (-not $Job.IsCompleted) {
+
+                $progress = $Job.GetProgress()
+
+                $status = (
+                    "{0} {1} of {2} - {3}% - {4}m {5}s elapsed" -f
+                    $Action, ($progress.CurrentUpdateIndex + 1), $totalUpdates,
+                    $progress.PercentComplete,
+                    [int]$stopwatch.Elapsed.TotalMinutes,
+                    $stopwatch.Elapsed.Seconds)
+
+                if ($NoBanner) {
+
+                    Microsoft.PowerShell.Utility\Write-Verbose (
+                        "$Activity : $status")
+                }
+                else {
+
+                    Microsoft.PowerShell.Utility\Write-Progress `
+                        -Activity $Activity -Status $status `
+                        -PercentComplete $progress.PercentComplete
+                }
+
+                Microsoft.PowerShell.Utility\Start-Sleep -Milliseconds 500
+            }
+
+            $stopwatch.Stop()
+        }
+
+        # license terms must be accepted before an update can be applied
+        foreach ($update in $updatesToInstall) {
+
+            if (-not $update.EulaAccepted) {
+
+                $update.AcceptEula()
+            }
+        }
+
         # create downloader and set updates to download
         $downloader = $updateSession.CreateUpdateDownloader()
 
         $downloader.Updates = $updatesToInstall
 
         if (-not $NoBanner) {
-            Microsoft.PowerShell.Utility\Write-Progress `
-                -Activity "Installing Windows Updates" `
-                -Status "Downloading and preparing updates (this may take a while)..." `
-                -PercentComplete 30
             Microsoft.PowerShell.Utility\Write-Host (
-                "Downloading and preparing updates...") -ForegroundColor Yellow
+                "Downloading updates...") -ForegroundColor Yellow
         }
         Microsoft.PowerShell.Utility\Write-Verbose (
-            "Downloading and preparing updates...")
+            "Downloading updates...")
 
-        # download the selected updates (the Windows Update COM API
-        # internally bundles download + preparation work; the user may
-        # see Windows itself reporting 'Installing' during this phase)
-        $downloadResult = $downloader.Download()
+
+            $downloadJob = $downloader.BeginDownload(
+            $updateSession, $updateSession, $null)
+
+        try {
+            WaitForUpdateJob -Job $downloadJob `
+                -Activity "Downloading Windows Updates" `
+                -Action "Downloading update" -NoBanner:$NoBanner
+        }
+        finally {
+
+            if (-not $downloadJob.IsCompleted) {
+
+                $downloadJob.RequestAbort()
+            }
+        }
+
+        $downloadResult = $downloader.EndDownload($downloadJob)
 
         # verify download was successful
         if ($downloadResult.ResultCode -ne 2) {
@@ -981,11 +1048,9 @@ function Invoke-WindowsUpdate {
 
         if (-not $NoBanner) {
             Microsoft.PowerShell.Utility\Write-Progress `
-                -Activity "Installing Windows Updates" `
-                -Status "Finalizing installation..." `
-                -PercentComplete 70
+                -Activity "Downloading Windows Updates" -Completed
             Microsoft.PowerShell.Utility\Write-Host (
-                "✓ Download and preparation completed") -ForegroundColor Green
+                "✓ Download completed") -ForegroundColor Green
         }
 
         # create installer and set updates to install
@@ -995,16 +1060,32 @@ function Invoke-WindowsUpdate {
 
         if (-not $NoBanner) {
             Microsoft.PowerShell.Utility\Write-Host (
-                "Finalizing installation...") -ForegroundColor Yellow
+                "Installing updates...") -ForegroundColor Yellow
         }
         Microsoft.PowerShell.Utility\Write-Verbose (
-            "Finalizing installation...")
+            "Installing updates...")
 
-        # install the downloaded updates
-        $installResult = $installer.Install()
 
-        # verify installation was successful
-        if ($installResult.ResultCode -ne 2) {
+        $installJob = $installer.BeginInstall(
+            $updateSession, $updateSession, $null)
+
+        try {
+            WaitForUpdateJob -Job $installJob `
+                -Activity "Installing Windows Updates" `
+                -Action "Installing update" -NoBanner:$NoBanner
+        }
+        finally {
+
+            if (-not $installJob.IsCompleted) {
+
+                $installJob.RequestAbort()
+            }
+        }
+
+        $installResult = $installer.EndInstall($installJob)
+
+
+        if ($installResult.ResultCode -ne 2 -and $installResult.ResultCode -ne 3) {
 
             Microsoft.PowerShell.Utility\Write-Error (
                 "Failed to install updates. Result code: " +
@@ -1013,11 +1094,30 @@ function Invoke-WindowsUpdate {
             return
         }
 
+        # report every individual update that did not install cleanly
+        $failedUpdateCount = 0
+
+        for ($updateIndex = 0; $updateIndex -lt $updatesToInstall.Count; $updateIndex++) {
+
+            $updateResult = $installResult.GetUpdateResult($updateIndex)
+
+            if ($updateResult.ResultCode -ne 2) {
+
+                $failedUpdateCount++
+
+                Microsoft.PowerShell.Utility\Write-Warning (
+                    "Failed to install '" +
+                    "$($updatesToInstall.Item($updateIndex).Title)': result code " +
+                    "$($updateResult.ResultCode), HRESULT 0x$('{0:X8}' -f $updateResult.HResult)")
+            }
+        }
+
         if (-not $NoBanner) {
             Microsoft.PowerShell.Utility\Write-Progress `
                 -Activity "Installing Windows Updates" -Completed
             Microsoft.PowerShell.Utility\Write-Host (
-                "✓ Installation completed successfully") -ForegroundColor Green
+                "✓ Installed $(($updatesToInstall.Count) - $failedUpdateCount) of " +
+                "$($updatesToInstall.Count) updates") -ForegroundColor Green
             Microsoft.PowerShell.Utility\Write-Host ""
         }
 

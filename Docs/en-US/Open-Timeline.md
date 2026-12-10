@@ -11,13 +11,19 @@ millennium.
 
 Opens a web-based interactive timeline.
 Supports multiple languages and visual customization options.
+Use -Config for the complete, strongly typed customization surface, or the
+legacy appearance parameters for the classic color and border options.
 
 
 ## Syntax
 
 
 ```powershell
-Open-Timeline [[-Language] <String>] [-AcceptLang <String>] [-All] [-ApplicationMode] [-BorderDarkColor <String>] [-BorderLightColor <String>] [-BorderWidth <Int32>] [-Bottom] [-BrowserExtensions] [-Centered] [-Chrome] [-Chromium] [-ClearSession] [-DisablePopupBlocker] [-DragedNodeBackground <String>] [-Edge] [-Firefox] [-FocusedNodeBackground <String>] [-FocusedNodeForeground <String>] [-FocusWindow] [-Force] [-FullScreen] [-Headless] [-Height <Int32>] [-KeysToSend <String[]>] [-Left] [-Maximize] [-Monitor <Int32>] [-NewWindow] [-NoApplicationMode] [-NoBorders] [-NoBrowserExtensions] [-NoFullScreen] [-PassThru] [-PlayWright] [-Private] [-RestoreFocus] [-ReturnOnlyURL] [-ReturnURL] [-Right] [-RotationDelaySeconds <Int32>] [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [-SessionOnly] [-SetForeground] [-SetRestored] [-SideBySide] [-SkipSession] [-SpectateOnly] [-Top] [-UnFocusedNodeBackground <String>] [-UnFocusedNodeForeground <String>] [-Webkit] [-Width <Int32>] [-X <Int32>] [-Y <Int32>] [<CommonParameters>]
+Open-Timeline [[-Language] <String>] [-AcceptLang <String>] [-All] [-ApplicationMode] [-Bottom] [-BrowserExtensions] [-Centered] [-Chrome] [-Chromium] [-ClearSession] [-DisablePopupBlocker] [-Edge] [-Firefox] [-FocusWindow] [-Force] [-FullScreen] [-Headless] [-Height <Int32>] [-KeysToSend <String[]>] [-Left] [-Maximize] [-Monitor <Int32>] [-NewWindow] [-NoApplicationMode] [-NoBorders] [-NoBrowserExtensions] [-NoFullScreen] [-PassThru] [-PlayWright] [-Private] [-RestoreFocus] [-ReturnOnlyURL] [-ReturnURL] [-Right] [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [-SessionOnly] [-SetForeground] [-SetRestored] [-SideBySide] [-SkipSession] [-SpectateOnly] [-Top] [-Webkit] [-Width <Int32>] [-X <Int32>] [-Y <Int32>] [<CommonParameters>]
+
+Open-Timeline [-BorderDarkColor <String>] [-BorderLightColor <String>] [-BorderWidth <Int32>] [-FocusedNodeBackground <String>] [-FocusedNodeForeground <String>] [-RotationDelaySeconds <Int32>] [-UnFocusedNodeBackground <String>] [-UnFocusedNodeForeground <String>] [<CommonParameters>]
+
+Open-Timeline [-Config <GenXdev.TimelineConfig>] [<CommonParameters>]
 ```
 
 ## Parameters
@@ -60,7 +66,6 @@ Open-Timeline [[-Language] <String>] [-AcceptLang <String>] [-All] [-Application
 | `-ReturnURL` | SwitchParameter | ☐ | Don't open webbrowser, just return the url |
 | `-ReturnOnlyURL` | SwitchParameter | ☐ | After opening webbrowser, return the url |
 | `-Language` | String | ☐ | Override default browser language, or select<br>[All] for rotation of all languages every<br>minute |
-| `-DragedNodeBackground` | String | ☐ | Overwrite the css-color-style for painting<br>the currently dragged node's background |
 | `-FocusedNodeBackground` | String | ☐ | Overwrite the css-color-style for painting<br>the focused node's (In center) background |
 | `-FocusedNodeForeground` | String | ☐ | Overwrite the css-color-style for painting<br>the focused node's (in center) foreground<br>text |
 | `-UnFocusedNodeBackground` | String | ☐ | Overwrite the css-color-style for painting<br>the focused node's (In center) background |
@@ -68,7 +73,8 @@ Open-Timeline [[-Language] <String>] [-AcceptLang <String>] [-All] [-Application
 | `-BorderLightColor` | String | ☐ | Overwrite the default css border-light-color<br>colorstyle |
 | `-BorderDarkColor` | String | ☐ | Overwrite the default css border-dark-color<br>colorstyle |
 | `-BorderWidth` | Int32 | ☐ | Overwrite the default width for painting the<br>node borders |
-| `-RotationDelaySeconds` | Int32 | ☐ | Overwrite the default width for the<br>background rotation delay |
+| `-RotationDelaySeconds` | Int32 | ☐ | Delay in seconds between background photo<br>rotations |
+| `-Config` | GenXdev.TimelineConfig | ☐ | Complete timeline configuration as a<br>GenXdev.TimelineConfig object |
 | `-FullScreen` | SwitchParameter | ☐ | Opens in fullscreen mode |
 | `-ApplicationMode` | SwitchParameter | ☐ | Hide the browser controls |
 | `-NoBrowserExtensions` | SwitchParameter | ☐ | Prevent loading of browser extensions |
@@ -104,6 +110,17 @@ Opens timeline on monitor 2 using aliases.
 ```powershell
 Open-Timeline -Private -Chrome -FullScreen
 Opens timeline in Chrome incognito mode in fullscreen.
+```
+
+
+
+```powershell
+$config = [GenXdev.TimelineConfig]::new()
+$config.BackgroundUrls = @('https://example.com/photo.jpg')
+$config.FocusedNodeForeground = 'yellow'
+$config.BackgroundRotationSeconds = 60
+Open-Timeline -Config $config
+Opens the timeline with a custom background and a one-minute rotation.
 ```
 
 ## Parameter Details
@@ -648,21 +665,6 @@ Opens timeline in Chrome incognito mode in fullscreen.
 
 <hr/>
 
-### `-DragedNodeBackground <String>`
-
-> Overwrite the css-color-style for painting the currently dragged node's background
-
-| Property | Value |
-|:---|:---|
-| **Required?** | No |
-| **Position?** | Named |
-| **Default value** | `$null` |
-| **Accept pipeline input?** | False |
-| **Aliases** | *(none)* |
-| **Accept wildcard characters?** | No |
-
-<hr/>
-
 ### `-FocusedNodeBackground <String>`
 
 > Overwrite the css-color-style for painting the focused node's (In center) background
@@ -675,6 +677,7 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
@@ -690,6 +693,7 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
@@ -705,6 +709,7 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
@@ -720,6 +725,7 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
@@ -735,6 +741,7 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
@@ -750,6 +757,7 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
@@ -765,21 +773,39 @@ Opens timeline in Chrome incognito mode in fullscreen.
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
 
 <hr/>
 
 ### `-RotationDelaySeconds <Int32>`
 
-> Overwrite the default width for the background rotation delay
+> Delay in seconds between background photo rotations
 
 | Property | Value |
 |:---|:---|
 | **Required?** | No |
 | **Position?** | Named |
-| **Default value** | `15` |
+| **Default value** | `300` |
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |
+| **Parameter set** | LegacyAppearance |
+
+<hr/>
+
+### `-Config <GenXdev.TimelineConfig>`
+
+> Complete timeline configuration as a GenXdev.TimelineConfig object
+
+| Property | Value |
+|:---|:---|
+| **Required?** | No |
+| **Position?** | Named |
+| **Default value** | `$null` |
+| **Accept pipeline input?** | False |
+| **Aliases** | *(none)* |
+| **Accept wildcard characters?** | No |
+| **Parameter set** | Config |
 
 <hr/>
 

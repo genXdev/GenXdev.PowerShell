@@ -462,7 +462,7 @@ saveimagefaces -Any "vacation" -SaveUnknownPersons
 ## Outputs
 
 - `Object[]`
-- `List`1[[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
+- `List`1[[System.Object, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
 - `String`
 
 ## Related Links

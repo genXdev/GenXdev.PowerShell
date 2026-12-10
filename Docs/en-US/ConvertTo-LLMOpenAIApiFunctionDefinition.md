@@ -52,7 +52,7 @@ Get-Command Get-Process | ConvertTo-LLMOpenAIApiFunctionDefinition
 
 ## Outputs
 
-- `List`1[[System.Collections.Hashtable, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
+- `List`1[[System.Collections.Hashtable, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
 
 ## Related Links
 

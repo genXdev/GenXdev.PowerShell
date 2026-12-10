@@ -81,6 +81,12 @@ name.
             }
             else
             {
+                if (currentProcess == null)
+                {
+
+                    currentProcess = InvokeScript<Process>("Get-Process WindowsTerminal | Sort-Object -Property StartTime | Select -First 1");
+                }
+
                 WriteObject(currentProcess);
             }
         }

@@ -865,7 +865,7 @@ function Open-Webbrowser {
             $Maximize = $false
             $wpparams.Maximize = $false
             $FullScreen = $false
-            $wpparams.FullScreen = $false
+            $wpparams.Fullscreen = $false
 
             if ($KeysToSend.Count -eq 1 -and $KeysToSend[0] -in @('f', '{F11}')) {
                 $KeysToSend = @()

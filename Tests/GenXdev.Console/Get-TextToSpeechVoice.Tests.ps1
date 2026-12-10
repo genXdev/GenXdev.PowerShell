@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Console
 # Original cmdlet filename  : Get-TextToSpeechVoice.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.38.0
+# Version                   : 3.39.0
 ###############################################################################
 
 Pester\Describe 'Get-TextToSpeechVoice' {

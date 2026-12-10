@@ -17413,10 +17413,10 @@ including parameter information and callback handlers.</maml:para>
     <command:returnValues>
       <command:returnValue>
         <dev:type>
-          <maml:name>System.Collections.Generic.List`1[[System.Collections.Hashtable, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]</maml:name>
+          <maml:name>System.Collections.Generic.List`1[[System.Collections.Hashtable, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>Returns System.Collections.Generic.List`1[[System.Collections.Hashtable, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] objects.</maml:para>
+          <maml:para>Returns System.Collections.Generic.List`1[[System.Collections.Hashtable, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] objects.</maml:para>
         </maml:description>
       </command:returnValue>
     </command:returnValues>
@@ -30837,9 +30837,9 @@ displaying images. Features include:
           <maml:description>
             <maml:para>Array of image objects with path, keywords and description</maml:para>
           </maml:description>
-          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.38.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.39.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
           <dev:type>
-            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.38.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.39.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
@@ -31026,9 +31026,9 @@ displaying images. Features include:
         <maml:description>
           <maml:para>Array of image objects with path, keywords and description</maml:para>
         </maml:description>
-        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.38.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.39.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.38.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.39.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
@@ -31217,10 +31217,10 @@ displaying images. Features include:
     <command:inputTypes>
       <command:inputType>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.38.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.39.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.38.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
+          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.39.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
         </maml:description>
       </command:inputType>
     </command:inputTypes>
@@ -103835,7 +103835,9 @@ millennium.</maml:para>
     </command:details>
     <maml:description>
       <maml:para>Opens a web-based interactive timeline.
-Supports multiple languages and visual customization options.</maml:para>
+Supports multiple languages and visual customization options.
+Use -Config for the complete, strongly typed customization surface, or the
+legacy appearance parameters for the classic color and border options.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -103988,6 +103990,18 @@ Supports multiple languages and visual customization options.</maml:para>
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>Config</maml:name>
+          <maml:description>
+            <maml:para>Complete timeline configuration as a GenXdev.TimelineConfig object</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">GenXdev.TimelineConfig</command:parameterValue>
+          <dev:type>
+            <maml:name>GenXdev.TimelineConfig</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>$null</dev:defaultValue>
+        </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="allowpopups">
           <maml:name>DisablePopupBlocker</maml:name>
           <maml:description>
@@ -103998,18 +104012,6 @@ Supports multiple languages and visual customization options.</maml:para>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
-        </command:parameter>
-        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
-          <maml:name>DragedNodeBackground</maml:name>
-          <maml:description>
-            <maml:para>Overwrite the css-color-style for painting the currently dragged node's background</maml:para>
-          </maml:description>
-          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
-          <dev:type>
-            <maml:name>String</maml:name>
-            <maml:uri />
-          </dev:type>
-          <dev:defaultValue>$null</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="e">
           <maml:name>Edge</maml:name>
@@ -104296,14 +104298,14 @@ Supports multiple languages and visual customization options.</maml:para>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>RotationDelaySeconds</maml:name>
           <maml:description>
-            <maml:para>Overwrite the default width for the background rotation delay</maml:para>
+            <maml:para>Delay in seconds between background photo rotations</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">Int32</command:parameterValue>
           <dev:type>
             <maml:name>Int32</maml:name>
             <maml:uri />
           </dev:type>
-          <dev:defaultValue>15</dev:defaultValue>
+          <dev:defaultValue>300</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="DelayMilliSeconds">
           <maml:name>SendKeyDelayMilliSeconds</maml:name>
@@ -104658,6 +104660,18 @@ Supports multiple languages and visual customization options.</maml:para>
         </dev:type>
         <dev:defaultValue>False</dev:defaultValue>
       </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>Config</maml:name>
+        <maml:description>
+          <maml:para>Complete timeline configuration as a GenXdev.TimelineConfig object</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">GenXdev.TimelineConfig</command:parameterValue>
+        <dev:type>
+          <maml:name>GenXdev.TimelineConfig</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>$null</dev:defaultValue>
+      </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="allowpopups">
         <maml:name>DisablePopupBlocker</maml:name>
         <maml:description>
@@ -104669,18 +104683,6 @@ Supports multiple languages and visual customization options.</maml:para>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>False</dev:defaultValue>
-      </command:parameter>
-      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
-        <maml:name>DragedNodeBackground</maml:name>
-        <maml:description>
-          <maml:para>Overwrite the css-color-style for painting the currently dragged node's background</maml:para>
-        </maml:description>
-        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
-        <dev:type>
-          <maml:name>String</maml:name>
-          <maml:uri />
-        </dev:type>
-        <dev:defaultValue>$null</dev:defaultValue>
       </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="e">
         <maml:name>Edge</maml:name>
@@ -104987,14 +104989,14 @@ Supports multiple languages and visual customization options.</maml:para>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>RotationDelaySeconds</maml:name>
         <maml:description>
-          <maml:para>Overwrite the default width for the background rotation delay</maml:para>
+          <maml:para>Delay in seconds between background photo rotations</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">Int32</command:parameterValue>
         <dev:type>
           <maml:name>Int32</maml:name>
           <maml:uri />
         </dev:type>
-        <dev:defaultValue>15</dev:defaultValue>
+        <dev:defaultValue>300</dev:defaultValue>
       </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="DelayMilliSeconds">
         <maml:name>SendKeyDelayMilliSeconds</maml:name>
@@ -105249,6 +105251,20 @@ Opens timeline on monitor 2 using aliases.</dev:code>
 ---[Example 3]-------</maml:title>
         <dev:code>Open-Timeline -Private -Chrome -FullScreen
 Opens timeline in Chrome incognito mode in fullscreen.</dev:code>
+        <dev:remarks>
+          <maml:para />
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>--
+
+---[Example 4]-------</maml:title>
+        <dev:code>$config = [GenXdev.TimelineConfig]::new()
+$config.BackgroundUrls = @('https://example.com/photo.jpg')
+$config.FocusedNodeForeground = 'yellow'
+$config.BackgroundRotationSeconds = 60
+Open-Timeline -Config $config
+Opens the timeline with a custom background and a one-minute rotation.</dev:code>
         <dev:remarks>
           <maml:para />
         </dev:remarks>
@@ -132407,10 +132423,10 @@ and overall mood. It can also filter by nudity and explicit content.</maml:para>
       </command:returnValue>
       <command:returnValue>
         <dev:type>
-          <maml:name>System.Collections.Generic.List`1[[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]</maml:name>
+          <maml:name>System.Collections.Generic.List`1[[System.Object, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>Returns System.Collections.Generic.List`1[[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] objects.</maml:para>
+          <maml:para>Returns System.Collections.Generic.List`1[[System.Object, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] objects.</maml:para>
         </maml:description>
       </command:returnValue>
       <command:returnValue>

@@ -7,6 +7,8 @@ millennium.
 .DESCRIPTION
 Opens a web-based interactive timeline.
 Supports multiple languages and visual customization options.
+Use -Config for the complete, strongly typed customization surface, or the
+legacy appearance parameters for the classic color and border options.
 
 .LICENSE
 Copyright (C) 2026 René Vaessen / GenXdev
@@ -121,15 +123,11 @@ Don't start a new game, just watch the AI play
 Don't open webbrowser, just return the url
 
 .PARAMETER ReturnOnlyURL
-After opening webbrowser, return the url
+Don't open the webbrowser, just return the url
 
 .PARAMETER Language
 Override default browser language, or select [All] for rotation of all
 languages every minute
-
-.PARAMETER DragedNodeBackground
-Overwrite the css-color-style for painting the currently dragged node's
-background
 
 .PARAMETER FocusedNodeBackground
 Overwrite the css-color-style for painting the focused node's (In center)
@@ -157,7 +155,12 @@ Overwrite the default css border-dark-color colorstyle
 Overwrite the default width for painting the node borders
 
 .PARAMETER RotationDelaySeconds
-Overwrite the default width for the background rotation delay
+Delay in seconds between background photo rotations
+
+.PARAMETER Config
+Complete timeline configuration as a GenXdev.TimelineConfig object. Covers
+backgrounds, colors, fonts, labels, layout and time. Mutually exclusive with
+the legacy appearance parameters above.
 
 .PARAMETER FullScreen
 Opens in fullscreen mode
@@ -213,10 +216,19 @@ Opens timeline on monitor 2 using aliases.
 Open-Timeline -Private -Chrome -FullScreen
 
 Opens timeline in Chrome incognito mode in fullscreen.
+
+.EXAMPLE
+$config = [GenXdev.TimelineConfig]::new()
+$config.BackgroundUrls = @('https://example.com/photo.jpg')
+$config.FocusedNodeForeground = 'yellow'
+$config.BackgroundRotationSeconds = 60
+Open-Timeline -Config $config
+
+Opens the timeline with a custom background and a one-minute rotation.
 #>
 function Open-Timeline {
 
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'LegacyAppearance')]
     [Alias('timeline')]
 
     param(
@@ -483,57 +495,66 @@ function Open-Timeline {
         ###############################################################################
         [parameter(
             Mandatory = $false,
-            HelpMessage = "Overwrite the css-color-style for painting the currently dragged node's background"
-        )]
-        [string]$DragedNodeBackground = $null,
-        ###############################################################################
-        [parameter(
-            Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = "Overwrite the css-color-style for painting the focused node's (In center) background"
         )]
         [string]$FocusedNodeBackground = $null,
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = "Overwrite the css-color-style for painting the focused node's (in center) foreground text"
         )]
         [string]$FocusedNodeForeground = $null,
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = "Overwrite the css-color-style for painting the focused node's (In center) background"
         )]
         [string]$UnFocusedNodeBackground = $null,
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = "Overwrite the css-color-style for painting the unfocused node's (in center) foreground text"
         )]
         [string]$UnFocusedNodeForeground = $null,
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = 'Overwrite the default css border-light-color colorstyle'
         )]
         [string]$BorderLightColor = $null,
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = 'Overwrite the default css border-dark-color colorstyle'
         )]
         [string]$BorderDarkColor = $null,
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            ParameterSetName = 'LegacyAppearance',
             HelpMessage = 'Overwrite the default width for painting the node borders'
         )]
         [int] $BorderWidth = 1,
         ###############################################################################
         [parameter(
             Mandatory = $false,
-            HelpMessage = 'Overwrite the default width for the background rotation delay'
+            ParameterSetName = 'LegacyAppearance',
+            HelpMessage = 'Delay in seconds between background photo rotations'
         )]
-        [int] $RotationDelaySeconds = 15,
+        [int] $RotationDelaySeconds = 300,
+        ###############################################################################
+        [parameter(
+            Mandatory = $false,
+            ParameterSetName = 'Config',
+            HelpMessage = 'Complete timeline configuration as a GenXdev.TimelineConfig object'
+        )]
+        [GenXdev.TimelineConfig] $Config = $null,
         ###############################################################################
         [Parameter(
             Mandatory = $false,
@@ -645,14 +666,27 @@ function Open-Timeline {
             @{ code = 'zh'; name = 'Chinese' }
         )
 
+        # capture explicitly bound legacy appearance parameters before they
+        # are removed from the browser invocation
+        $legacyAppearanceBound = @{
+            FocusedNodeBackground    = $PSBoundParameters.ContainsKey('FocusedNodeBackground')
+            FocusedNodeForeground    = $PSBoundParameters.ContainsKey('FocusedNodeForeground')
+            UnFocusedNodeBackground  = $PSBoundParameters.ContainsKey('UnFocusedNodeBackground')
+            UnFocusedNodeForeground  = $PSBoundParameters.ContainsKey('UnFocusedNodeForeground')
+            BorderLightColor         = $PSBoundParameters.ContainsKey('BorderLightColor')
+            BorderDarkColor          = $PSBoundParameters.ContainsKey('BorderDarkColor')
+            BorderWidth              = $PSBoundParameters.ContainsKey('BorderWidth')
+            RotationDelaySeconds     = $PSBoundParameters.ContainsKey('RotationDelaySeconds')
+        }
+
+        if ($PSBoundParameters.ContainsKey('Config')) {
+            $null = $PSBoundParameters.Remove('Config')
+        }
+
         # remove parameters specific to this function before passing to
         # open-webbrowser
         if ($PSBoundParameters.ContainsKey('Language')) {
             $null = $PSBoundParameters.Remove('Language')
-        }
-
-        if ($PSBoundParameters.ContainsKey('DragedNodeBackground')) {
-            $null = $PSBoundParameters.Remove('DragedNodeBackground')
         }
 
         if ($PSBoundParameters.ContainsKey('FocusedNodeBackground')) {
@@ -694,57 +728,113 @@ function Open-Timeline {
 
     process {
 
-        # construct query parameters for the timeline url
-        [string] $queryParams = ("?BorderWidth=$BorderWidth" +
-            "&RotationDelaySeconds=$RotationDelaySeconds")
+        # build the compact configuration payload from either the typed
+        # configuration object or the legacy appearance parameters
+        $configObject = $null
 
-        # output verbose information about parameter construction
-        Microsoft.PowerShell.Utility\Write-Verbose ('Building URL with ' +
-            "parameters: $queryParams")
+        if ($PSCmdlet.ParameterSetName -eq 'Config') {
+
+            $configObject = $Config
+        }
+        else {
+
+            $hasLegacyAppearance = $false
+
+            foreach ($name in $legacyAppearanceBound.Keys) {
+                if ($legacyAppearanceBound[$name]) {
+                    $hasLegacyAppearance = $true
+                    break
+                }
+            }
+
+            if ($hasLegacyAppearance) {
+
+                $configObject = [GenXdev.TimelineConfig]::new()
+
+                if ($legacyAppearanceBound.FocusedNodeBackground -and
+                    -not [String]::IsNullOrWhiteSpace($FocusedNodeBackground)) {
+                    $configObject.FocusedNodeBackground = $FocusedNodeBackground
+                }
+
+                if ($legacyAppearanceBound.FocusedNodeForeground -and
+                    -not [String]::IsNullOrWhiteSpace($FocusedNodeForeground)) {
+                    $configObject.FocusedNodeForeground = $FocusedNodeForeground
+                }
+
+                if ($legacyAppearanceBound.UnFocusedNodeBackground -and
+                    -not [String]::IsNullOrWhiteSpace($UnFocusedNodeBackground)) {
+                    $configObject.UnFocusedNodeBackground = $UnFocusedNodeBackground
+                }
+
+                if ($legacyAppearanceBound.UnFocusedNodeForeground -and
+                    -not [String]::IsNullOrWhiteSpace($UnFocusedNodeForeground)) {
+                    $configObject.UnFocusedNodeForeground = $UnFocusedNodeForeground
+                }
+
+                if ($legacyAppearanceBound.BorderLightColor -and
+                    -not [String]::IsNullOrWhiteSpace($BorderLightColor)) {
+                    $configObject.BorderLightColor = $BorderLightColor
+                }
+
+                if ($legacyAppearanceBound.BorderDarkColor -and
+                    -not [String]::IsNullOrWhiteSpace($BorderDarkColor)) {
+                    $configObject.BorderDarkColor = $BorderDarkColor
+                }
+
+                if ($legacyAppearanceBound.BorderWidth) {
+                    $configObject.BorderWidth = $BorderWidth
+                }
+
+                if ($legacyAppearanceBound.RotationDelaySeconds) {
+                    $configObject.BackgroundRotationSeconds = $RotationDelaySeconds
+                }
+            }
+        }
+
+        $queryParts = [System.Collections.Generic.List[string]]::new()
+
+        if ($null -ne $configObject) {
+
+            $payload = [GenXdev.TimelineConfigQuery]::ToBase64Url($configObject)
+
+            if ($payload -ne 'e30') {
+                $queryParts.Add("c=$payload")
+            }
+        }
 
         # handle language selection if specified by user
         if (-not [String]::IsNullOrWhiteSpace($Language)) {
 
             # lookup language code from supported languages array
-            $langCode = $supportedLanguages |
-                Microsoft.PowerShell.Core\Where-Object { $_.name -eq $Language } |
-                Microsoft.PowerShell.Utility\Select-Object -ExpandProperty code
+            $langCode = if ($Language -eq '[All]') {
+                '[All]'
+            }
+            else {
+                $supportedLanguages |
+                    Microsoft.PowerShell.Core\Where-Object { $_.name -eq $Language } |
+                    Microsoft.PowerShell.Utility\Select-Object -ExpandProperty code
+            }
 
-            # append language parameter to query string
-            $queryParams += "&lang=$langCode"
+            if (-not [String]::IsNullOrWhiteSpace($langCode)) {
+                $queryParts.Add('lang=' + [Uri]::EscapeDataString($langCode))
+            }
         }
 
-        # add optional appearance parameters if specified by user
-        if (-not [String]::IsNullOrWhiteSpace($FocusedNodeBackground)) {
-            $queryParams += "&FocusedNodeBackground=$FocusedNodeBackground"
-        }
-
-        if (-not [String]::IsNullOrWhiteSpace($FocusedNodeForeground)) {
-            $queryParams += "&FocusedNodeForeground=$FocusedNodeForeground"
-        }
-
-        if (-not [String]::IsNullOrWhiteSpace($UnFocusedNodeBackground)) {
-            $queryParams += "&UnFocusedNodeBackground=$UnFocusedNodeBackground"
-        }
-
-        if (-not [String]::IsNullOrWhiteSpace($UnFocusedNodeForeground)) {
-            $queryParams += "&UnFocusedNodeForeground=$UnFocusedNodeForeground"
-        }
-
-        if (-not [String]::IsNullOrWhiteSpace($BorderLightColor)) {
-            $queryParams += "&BorderLightColor=$BorderLightColor"
-        }
-
-        if (-not [String]::IsNullOrWhiteSpace($BorderDarkColor)) {
-            $queryParams += "&BorderDarkColor=$BorderDarkColor"
-        }
-
-        if (-not [String]::IsNullOrWhiteSpace($DragedNodeBackground)) {
-            $queryParams += "&DragedNodeBackground=$DragedNodeBackground"
-        }
+        $queryParams = if ($queryParts.Count -gt 0) { '?' + ($queryParts -join '&') } else { '' }
 
         # construct the complete timeline url
         $url = "https://timeline.genxdev.net/$queryParams"
+
+        if ($url.Length -gt [GenXdev.TimelineConfigLimits]::MaxUrlLength) {
+            throw ('The timeline configuration URL is ' + $url.Length +
+                ' characters long, which exceeds the ' +
+                [GenXdev.TimelineConfigLimits]::MaxUrlLength +
+                ' character limit. Use fewer background URLs or a background manifest.')
+        }
+
+        # output verbose information about parameter construction
+        Microsoft.PowerShell.Utility\Write-Verbose ('Building URL with ' +
+            "parameters: $queryParams")
 
         # handle return url only scenario without opening browser
         if ($ReturnOnlyURL) {

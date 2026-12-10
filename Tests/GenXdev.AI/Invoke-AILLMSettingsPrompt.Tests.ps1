@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.AI
 # Original cmdlet filename  : Invoke-AILLMSettingsPrompt.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.38.0
+# Version                   : 3.39.0
 ###############################################################################
 
 ###############################################################################
