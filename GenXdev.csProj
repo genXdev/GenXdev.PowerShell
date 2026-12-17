@@ -12,8 +12,8 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
     <NeutralLanguage>en</NeutralLanguage>
-    <AssemblyVersion>3.39.0</AssemblyVersion>
-    <FileVersion>3.39.0</FileVersion>
+    <AssemblyVersion>3.41.0</AssemblyVersion>
+    <FileVersion>3.41.0</FileVersion>
     <Description>An all-in-one PowerShell toolkit combining AI, browser automation, media control, databases, and Windows utilities into one module.</Description>
     <Copyright>Copyright (c) 2024 GenXdev</Copyright>
     <PackageProjectUrl>https://github.com/genXdev/GenXdev.PowerShell/</PackageProjectUrl>

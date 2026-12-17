@@ -87,7 +87,7 @@ function Get-GenXDevNewModulesInOrderOfDependency {
 
         # add modules in dependency order starting with core dependencies
         Microsoft.PowerShell.Utility\Write-Verbose "Adding modules in dependency order..."
-        $module = findModule GenXdev
+        $module = @(findModule GenXdev) + @(findmodule GenXdev.PWA)
         if ($module) { $null = $results.Add($module) }
 
         # return modules in their proper dependency order
