@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Console
 # Original cmdlet filename  : Set-TextToSpeechVoice.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.41.0
+# Version                   : 3.42.0
 ###############################################################################
 
 Pester\Describe 'Set-TextToSpeechVoice' {
