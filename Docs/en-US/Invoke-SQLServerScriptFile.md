@@ -35,11 +35,9 @@ $PSDefaultParameterValues holds for it in the caller's scope.
 
 
 ```powershell
-Invoke-SQLServerScriptFile [[-Name] <String[]>] [<CommonParameters>]
+Invoke-SQLServerScriptFile [[-Name] <String[]>] [[-DatabaseName] <String>] [[-Server] <String>] [[-Transaction] <Microsoft.Data.SqlClient.SqlTransaction>] [[-ConnectionString] <String>] [[-SqlParameters] <Collections.Hashtable[]>] [-Connection <Microsoft.Data.SqlClient.SqlConnection>] [-ParentProgressId <Int32>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
 
-Invoke-SQLServerScriptFile [-InputObject <Object>] [<CommonParameters>]
-
-Invoke-SQLServerScriptFile [[-DatabaseName] <String>] [[-Server] <String>] [[-Transaction] <Microsoft.Data.SqlClient.SqlTransaction>] [[-ConnectionString] <String>] [[-SqlParameters] <Collections.Hashtable[]>] [-Connection <Microsoft.Data.SqlClient.SqlConnection>] [-ParentProgressId <Int32>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
+Invoke-SQLServerScriptFile [[-DatabaseName] <String>] [[-Server] <String>] [[-Transaction] <Microsoft.Data.SqlClient.SqlTransaction>] [[-ConnectionString] <String>] [[-SqlParameters] <Collections.Hashtable[]>] [-Connection <Microsoft.Data.SqlClient.SqlConnection>] [-InputObject <Object>] [-ParentProgressId <Int32>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

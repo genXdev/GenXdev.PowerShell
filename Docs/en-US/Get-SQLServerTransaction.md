@@ -20,13 +20,11 @@ Server).
 
 
 ```powershell
-Get-SQLServerTransaction -Connection <Microsoft.Data.SqlClient.SqlConnection> [<CommonParameters>]
+Get-SQLServerTransaction -DatabaseName <String> [[-Server] <String>] [-IsolationLevel <String>] [<CommonParameters>]
 
-Get-SQLServerTransaction -ConnectionString <String> [<CommonParameters>]
+Get-SQLServerTransaction -Connection <Microsoft.Data.SqlClient.SqlConnection> [-IsolationLevel <String>] [<CommonParameters>]
 
-Get-SQLServerTransaction -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
-
-Get-SQLServerTransaction [-IsolationLevel <String>] [<CommonParameters>]
+Get-SQLServerTransaction -ConnectionString <String> [-IsolationLevel <String>] [<CommonParameters>]
 ```
 
 ## Parameters

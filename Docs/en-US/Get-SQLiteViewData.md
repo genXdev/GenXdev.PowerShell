@@ -18,11 +18,9 @@ hashtable keyed by column name.
 
 
 ```powershell
-Get-SQLiteViewData -ConnectionString <String> [<CommonParameters>]
+Get-SQLiteViewData -DatabaseFilePath <String> -ViewName <String> [[-Count] <Int32>] [<CommonParameters>]
 
-Get-SQLiteViewData -DatabaseFilePath <String> [<CommonParameters>]
-
-Get-SQLiteViewData -ViewName <String> [[-Count] <Int32>] [<CommonParameters>]
+Get-SQLiteViewData -ConnectionString <String> -ViewName <String> [[-Count] <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

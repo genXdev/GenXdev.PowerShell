@@ -18,11 +18,9 @@ requested view as a hashtable with a view_definition property.
 
 
 ```powershell
-Get-SQLServerViewSchema -ConnectionString <String> [<CommonParameters>]
+Get-SQLServerViewSchema -DatabaseName <String> [[-Server] <String>] -ViewName <String> [<CommonParameters>]
 
-Get-SQLServerViewSchema -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
-
-Get-SQLServerViewSchema -ViewName <String> [<CommonParameters>]
+Get-SQLServerViewSchema -ConnectionString <String> -ViewName <String> [<CommonParameters>]
 ```
 
 ## Parameters

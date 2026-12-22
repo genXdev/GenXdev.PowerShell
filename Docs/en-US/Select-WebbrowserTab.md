@@ -21,13 +21,11 @@ Webbrowser cmdlets.
 
 
 ```powershell
-Select-WebbrowserTab [[-Id] <Int32>] [<CommonParameters>]
+Select-WebbrowserTab [[-Id] <Int32>] [-All] [-Chrome] [-Chromium] [-Edge] [-Firefox] [-Force] [-PlayWright] [-Webkit] [<CommonParameters>]
 
-Select-WebbrowserTab -Name <String> [<CommonParameters>]
+Select-WebbrowserTab -Name <String> [-All] [-Chrome] [-Chromium] [-Edge] [-Firefox] [-Force] [-PlayWright] [-Webkit] [<CommonParameters>]
 
-Select-WebbrowserTab -ByReference <Object> [<CommonParameters>]
-
-Select-WebbrowserTab [-All] [-Chrome] [-Chromium] [-Edge] [-Firefox] [-Force] [-PlayWright] [-Webkit] [<CommonParameters>]
+Select-WebbrowserTab [-All] -ByReference <Object> [-Chrome] [-Chromium] [-Edge] [-Firefox] [-Force] [-PlayWright] [-Webkit] [<CommonParameters>]
 ```
 
 ## Parameters

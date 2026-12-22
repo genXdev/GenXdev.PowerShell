@@ -18,11 +18,11 @@ with Push-Window, applying various positioning, sizing, and visual effects.
 
 
 ```powershell
+Pop-Window [-AlwaysOnTop] [-Bottom] [-Centered] [-FadeIn] [-Focus] [-Hide] [-Left] [-Maximize] [-Minimize] [-Monitor <Int32>] [-NoBorders] [-Opacity <Byte>] [-Restore] [-Right] [-Show] [-ShowWindow] [-Top] [<CommonParameters>]
+
 Pop-Window [-AlwaysOnTop] [-Bottom] [-Centered] [-FadeIn] [-Focus] -Height <Int32> [-Hide] [-Left] [-Maximize] [-Minimize] [-Monitor <Int32>] [-NoBorders] [-Opacity <Byte>] [-Restore] [-Right] [-Show] [-ShowWindow] [-Top] -Width <Int32> [<CommonParameters>]
 
 Pop-Window [-AlwaysOnTop] [-Bottom] [-Centered] [-FadeIn] [-Focus] [-Hide] [-Left] [-Maximize] [-Minimize] [-Monitor <Int32>] [-NoBorders] [-Opacity <Byte>] [-Restore] [-Right] [-Show] [-ShowWindow] [-Top] -X <Int32> -Y <Int32> [<CommonParameters>]
-
-Pop-Window [-AlwaysOnTop] [-Bottom] [-Centered] [-FadeIn] [-Focus] [-Hide] [-Left] [-Maximize] [-Minimize] [-Monitor <Int32>] [-NoBorders] [-Opacity <Byte>] [-Restore] [-Right] [-Show] [-ShowWindow] [-Top] [<CommonParameters>]
 
 Pop-Window [-NoModify] [<CommonParameters>]
 ```

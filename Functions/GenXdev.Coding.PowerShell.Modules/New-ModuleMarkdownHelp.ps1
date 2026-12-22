@@ -264,25 +264,126 @@ function New-ModuleMarkdownHelp {
 
     begin {
 
+        function GetParameterSetNames {
+            param($Param)
+
+            $names = if ($Param.ParameterSetNames -and
+                @($Param.ParameterSetNames).Count -gt 0) {
+                @($Param.ParameterSetNames)
+            }
+            elseif ($Param.ParameterSetName) {
+                @($Param.ParameterSetName)
+            }
+            else { @('All') }
+
+            @($names | Microsoft.PowerShell.Core\ForEach-Object {
+                    "$_" -replace '^__AllParameterSets$', 'All'
+                })
+        }
+
+        function ResolveSyntaxSets {
+            param(
+                [array] $Parameters,
+                [array] $ParameterSets
+            )
+
+            $names = [System.Collections.Generic.List[string]]::new()
+            $defaultName = ''
+
+            if ($ParameterSets -and $ParameterSets.Count -gt 0) {
+                foreach ($ps in $ParameterSets) {
+                    $name = "$($ps.Name)".Replace(
+                        '__AllParameterSets', 'All')
+                    if (-not $name -or $name -in $names) { continue }
+                    $null = $names.Add($name)
+                    if ($ps.IsDefault) { $defaultName = $name }
+                }
+            }
+
+            if ($names.Count -eq 0 -and $Parameters) {
+                foreach ($p in $Parameters) {
+                    foreach ($sn in (GetParameterSetNames $p)) {
+                        if ($sn -ne 'All' -and $sn -notin $names) {
+                            $null = $names.Add($sn)
+                        }
+                    }
+                }
+            }
+
+            if ($names.Count -eq 0) { $null = $names.Add('All') }
+
+            if ($defaultName -and $names[0] -ne $defaultName) {
+                $null = $names.Remove($defaultName)
+                $names.Insert(0, $defaultName)
+            }
+
+            return @($names)
+        }
+
+        function SelectUniqueParameters {
+            param([array] $Parameters)
+
+            if (-not $Parameters -or $Parameters.Count -eq 0) { return @() }
+
+            $seen = @{}
+            $unique = [System.Collections.Generic.List[object]]::new()
+
+            foreach ($p in $Parameters) {
+                if ($seen.ContainsKey($p.Name)) { continue }
+                $seen[$p.Name] = $true
+                $null = $unique.Add($p)
+            }
+
+            return @($unique)
+        }
+
+        function SelectSyntaxParameters {
+            param(
+                [array] $Parameters,
+                [string] $SetName,
+                [string[]] $AllSetNames
+            )
+
+            if (-not $Parameters -or $Parameters.Count -eq 0) { return @() }
+
+            $singleSet = ($AllSetNames.Count -le 1)
+            $selected = @{}
+
+            foreach ($p in $Parameters) {
+                $membership = @(GetParameterSetNames $p)
+                $inSet = $singleSet -or $SetName -eq 'All' -or
+                    ($membership -contains 'All') -or
+                    ($membership -contains $SetName)
+                if (-not $inSet) { continue }
+
+                $explicit = ($membership -notcontains 'All') -and
+                    ($membership -contains $SetName)
+
+                if (-not $selected.ContainsKey($p.Name)) {
+                    $selected[$p.Name] = @{
+                        Param    = $p
+                        Explicit = $explicit
+                    }
+                }
+                elseif ($explicit -and -not $selected[$p.Name].Explicit) {
+                    $selected[$p.Name] = @{
+                        Param    = $p
+                        Explicit = $explicit
+                    }
+                }
+            }
+
+            return @($selected.Values |
+                    Microsoft.PowerShell.Core\ForEach-Object { $_.Param })
+        }
+
         function BuildSyntaxLine {
             param(
                 [string] $CmdletName,
-                [object[]] $Parameters,
-                [string] $SetName
+                [object[]] $Parameters
             )
 
-            # Filter to parameters that belong to this set.
-            $setParams = $Parameters | Microsoft.PowerShell.Core\Where-Object {
-                if ($_.ParameterSetNames) {
-                    $_.ParameterSetNames -contains $SetName
-                }
-                elseif ($_.ParameterSetName) {
-                    $_.ParameterSetName -eq $SetName
-                }
-                else { $SetName -eq 'All' }
-            }
-
-            if (-not $setParams -or $setParams.Count -eq 0) {
+            if (-not $Parameters -or $Parameters.Count -eq 0) {
                 return "${CmdletName} [<CommonParameters>]"
             }
 
@@ -486,38 +587,19 @@ function New-ModuleMarkdownHelp {
             # Build syntax from parameter metadata for all cmdlet types.
             if ($parameters -and $parameters.Count -gt 0) {
 
-                # Collect all unique parameter set names across all parameters.
-                $allSetNames = [System.Collections.Generic.List[string]]::new()
-                foreach ($p in $parameters) {
-                    $sets = if ($p.ParameterSetNames) {
-                        $p.ParameterSetNames
-                    }
-                    elseif ($p.ParameterSetName) {
-                        @($p.ParameterSetName)
-                    }
-                    else { @('All') }
-
-                    foreach ($sn in $sets) {
-                        if ($sn -notin $allSetNames) {
-                            $null = $allSetNames.Add($sn)
-                        }
-                    }
-                }
+                $allSetNames = @(ResolveSyntaxSets -Parameters $parameters `
+                        -ParameterSets $Meta['ParameterSets'])
 
                 $null = $sb.AppendLine();
                 $null = $sb.AppendLine('```powershell')
 
                 if ($allSetNames.Count -le 1) {
-                    # Single set — render inline.
-                    $singleSetName = if ($allSetNames.Count -eq 1) {
-                        $allSetNames[0]
-                    }
-                    else { 'All' }
+                    $setParams = @(SelectSyntaxParameters -Parameters $parameters `
+                            -SetName $allSetNames[0] -AllSetNames $allSetNames)
                     $null = $sb.AppendLine(
-                        (BuildSyntaxLine $cmdletName $parameters $singleSetName))
+                        (BuildSyntaxLine $cmdletName $setParams))
                 }
                 else {
-                    # Multiple sets — one line per set, first line is default.
                     $isFirst = $true
                     foreach ($setName in $allSetNames) {
                         if (-not $isFirst) {
@@ -525,8 +607,10 @@ function New-ModuleMarkdownHelp {
                         }
                         $isFirst = $false
 
+                        $setParams = @(SelectSyntaxParameters -Parameters $parameters `
+                                -SetName $setName -AllSetNames $allSetNames)
                         $null = $sb.AppendLine(
-                            (BuildSyntaxLine $cmdletName $parameters $setName))
+                            (BuildSyntaxLine $cmdletName $setParams))
                     }
                 }
                 $null = $sb.AppendLine('```')
@@ -541,8 +625,8 @@ function New-ModuleMarkdownHelp {
             $null = $sb.AppendLine()
 
             # -- Parameters ----------------------------------------------------------
-            $parameters = $Meta['Parameters']
-            if ($parameters -and $parameters.Count -gt 0) {
+            $parameters = @(SelectUniqueParameters -Parameters $Meta['Parameters'])
+            if ($parameters.Count -gt 0) {
                 $null = $sb.AppendLine("## $($markdownLabels['Parameters'])")
                 $null = $sb.AppendLine()
 
@@ -706,8 +790,8 @@ function New-ModuleMarkdownHelp {
             }
 
             # -- Parameter Details ---------------------------------------------------
-            $parameters = $Meta['Parameters']
-            if ($parameters -and $parameters.Count -gt 0) {
+            $parameters = @(SelectUniqueParameters -Parameters $Meta['Parameters'])
+            if ($parameters.Count -gt 0) {
                 $null = $sb.AppendLine("## $($markdownLabels['Parameter Details'])")
                 $null = $sb.AppendLine()
 

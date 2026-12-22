@@ -18,11 +18,9 @@ values. Every column is returned as a hashtable.
 
 
 ```powershell
-Get-SQLServerTableSchema -ConnectionString <String> [<CommonParameters>]
+Get-SQLServerTableSchema -DatabaseName <String> [[-Server] <String>] -TableName <String> [<CommonParameters>]
 
-Get-SQLServerTableSchema -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
-
-Get-SQLServerTableSchema -TableName <String> [<CommonParameters>]
+Get-SQLServerTableSchema -ConnectionString <String> -TableName <String> [<CommonParameters>]
 ```
 
 ## Parameters

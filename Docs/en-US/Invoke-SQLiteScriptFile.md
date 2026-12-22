@@ -35,11 +35,9 @@ $PSDefaultParameterValues holds for it in the caller's scope.
 
 
 ```powershell
-Invoke-SQLiteScriptFile [[-Name] <String[]>] [<CommonParameters>]
+Invoke-SQLiteScriptFile [[-Name] <String[]>] [[-DatabaseFilePath] <String>] [[-Transaction] <Data.SQLite.SQLiteTransaction>] [[-ConnectionString] <String>] [[-SqlParameters] <Collections.Hashtable[]>] [-Connection <Data.SQLite.SQLiteConnection>] [-ParentProgressId <Int32>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
 
-Invoke-SQLiteScriptFile [-InputObject <Object>] [<CommonParameters>]
-
-Invoke-SQLiteScriptFile [[-DatabaseFilePath] <String>] [[-Transaction] <Data.SQLite.SQLiteTransaction>] [[-ConnectionString] <String>] [[-SqlParameters] <Collections.Hashtable[]>] [-Connection <Data.SQLite.SQLiteConnection>] [-ParentProgressId <Int32>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
+Invoke-SQLiteScriptFile [[-DatabaseFilePath] <String>] [[-Transaction] <Data.SQLite.SQLiteTransaction>] [[-ConnectionString] <String>] [[-SqlParameters] <Collections.Hashtable[]>] [-Connection <Data.SQLite.SQLiteConnection>] [-InputObject <Object>] [-ParentProgressId <Int32>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

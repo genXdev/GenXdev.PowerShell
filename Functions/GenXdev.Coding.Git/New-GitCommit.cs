@@ -4,9 +4,9 @@ namespace GenXdev.Coding.Git
 {
     [System.ComponentModel.Description(@"
 .SYNOPSIS
-Creates and pushes a new git commit with all changes.
+Creates a new git commit with all changes and pushes when an upstream is configured.
 .DESCRIPTION
-Stages all changes in the current git repository, creates a commit with the specified title, and pushes the changes to the remote origin. Automatically sets up upstream tracking if needed.
+Stages all changes in the current git repository, creates a commit with the specified title, and pushes the changes when the current branch has an upstream configured. Local-only repositories without an upstream are committed without pushing.
 
 .LICENSE
 Copyright (C) 2026 René Vaessen / GenXdev
@@ -54,19 +54,37 @@ Create a commit using the 'commit' alias with default message.
         public string Title { get; set; } = "Improved scripts";
 
         private string branch;
+        private bool hasUpstream;
 
         /// <summary>
         /// Initialize the cmdlet and extract the current branch name
         /// </summary>
         protected override void BeginProcessing()
         {
-            // Extract the current branch name from git's symbolic reference
-            var branchResult = InvokeCommand.InvokeScript("git symbolic-ref refs/remotes/origin/HEAD");
+            // Extract the current branch name
+            var branchScript = ScriptBlock.Create("$gitOutput = git symbolic-ref --short HEAD 2>&1; $gitOutput; $LASTEXITCODE");
+            var branchResult = branchScript.Invoke();
+            int branchExitCode = 0;
+            var branchLines = new System.Collections.Generic.List<string>();
 
-            if (branchResult.Count > 0 && branchResult[0].BaseObject != null)
+            for (int i = 0; i < branchResult.Count; i++)
             {
-                string branchRef = branchResult[0].BaseObject.ToString();
-                branch = branchRef.Split('/')[3];
+                if (i == branchResult.Count - 1 && branchResult[i].BaseObject is int ec)
+                {
+                    branchExitCode = ec;
+                }
+                else if (branchResult[i].BaseObject != null && branchResult[i].BaseObject is string output)
+                {
+                    if (!string.IsNullOrWhiteSpace(output))
+                    {
+                        branchLines.Add(output.Trim());
+                    }
+                }
+            }
+
+            if (branchExitCode == 0 && branchLines.Count > 0)
+            {
+                branch = branchLines[0];
                 WriteVerbose($"Operating on git branch: {branch}");
                 System.Console.WriteLine($"Current branch: {branch}");
             }
@@ -75,6 +93,24 @@ Create a commit using the 'commit' alias with default message.
                 WriteError(new ErrorRecord(new Exception("Failed to get branch information"), "BranchDetectionFailed", ErrorCategory.OperationStopped, null));
                 return;
             }
+
+            // Check whether the branch has an upstream configured
+            var upstreamScript = ScriptBlock.Create("$gitOutput = git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>&1; $gitOutput; $LASTEXITCODE");
+            var upstreamResult = upstreamScript.Invoke();
+            int upstreamExitCode = 1;
+
+            for (int i = 0; i < upstreamResult.Count; i++)
+            {
+                if (i == upstreamResult.Count - 1 && upstreamResult[i].BaseObject is int ec)
+                {
+                    upstreamExitCode = ec;
+                }
+            }
+
+            hasUpstream = upstreamExitCode == 0;
+            WriteVerbose(hasUpstream
+                ? "Upstream is configured; push will be attempted."
+                : "No upstream configured; push will be skipped.");
         }
 
         /// <summary>
@@ -140,6 +176,12 @@ Create a commit using the 'commit' alias with default message.
                     WriteError(new ErrorRecord(new Exception("Failed to create commit"), "GitCommitFailed", ErrorCategory.OperationStopped, null));
                     return;
                 }
+            }
+
+            if (!hasUpstream)
+            {
+                WriteVerbose("No upstream configured; skipping push.");
+                return;
             }
 
             // Ensure branch is tracking upstream remote

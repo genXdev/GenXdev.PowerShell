@@ -18,9 +18,9 @@ string or a database name with server.
 
 
 ```powershell
-Get-SQLServerViews -ConnectionString <String> [<CommonParameters>]
-
 Get-SQLServerViews -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
+
+Get-SQLServerViews -ConnectionString <String> [<CommonParameters>]
 ```
 
 ## Parameters

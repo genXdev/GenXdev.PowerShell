@@ -18,9 +18,9 @@ Every object is returned as a hashtable.
 
 
 ```powershell
-Get-SQLiteSchema -ConnectionString <String> [<CommonParameters>]
-
 Get-SQLiteSchema -DatabaseFilePath <String> [<CommonParameters>]
+
+Get-SQLiteSchema -ConnectionString <String> [<CommonParameters>]
 ```
 
 ## Parameters

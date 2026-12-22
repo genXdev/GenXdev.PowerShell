@@ -15,11 +15,9 @@ Uses f = v / (4 L) for fundamental frequency.
 
 
 ```powershell
-Get-ResonantFrequencyByLengthAndSpeed -LengthInMeters <Double> [[-As] <String>] [<CommonParameters>]
+Get-ResonantFrequencyByLengthAndSpeed -LengthInMeters <Double> -SpeedInMetersPerSecond <Double> [[-As] <String>] [<CommonParameters>]
 
-Get-ResonantFrequencyByLengthAndSpeed -SpeedInMetersPerSecond <Double> [<CommonParameters>]
-
-Get-ResonantFrequencyByLengthAndSpeed -Medium <String> [<CommonParameters>]
+Get-ResonantFrequencyByLengthAndSpeed -LengthInMeters <Double> -Medium <String> [[-As] <String>] [<CommonParameters>]
 ```
 
 ## Parameters

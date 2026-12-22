@@ -16,6 +16,8 @@ docking state, and focus status for specified processes or window handles.
 
 
 ```powershell
+Get-WindowPosition [<CommonParameters>]
+
 Get-WindowPosition [[-ProcessName] <String>] [<CommonParameters>]
 
 Get-WindowPosition [-Process <Diagnostics.Process>] [<CommonParameters>]

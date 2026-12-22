@@ -22,13 +22,11 @@ Connection priority: Connection > ConnectionString > DatabaseFilePath.
 
 
 ```powershell
-Get-SQLiteTransaction -Connection <Data.SQLite.SQLiteConnection> [<CommonParameters>]
+Get-SQLiteTransaction -DatabaseFilePath <String> [-CreateDatabaseIfNotExists <Boolean>] [-IsolationLevel <String>] [<CommonParameters>]
 
-Get-SQLiteTransaction -ConnectionString <String> [<CommonParameters>]
+Get-SQLiteTransaction -Connection <Data.SQLite.SQLiteConnection> [-CreateDatabaseIfNotExists <Boolean>] [-IsolationLevel <String>] [<CommonParameters>]
 
-Get-SQLiteTransaction -DatabaseFilePath <String> [<CommonParameters>]
-
-Get-SQLiteTransaction [-CreateDatabaseIfNotExists <Boolean>] [-IsolationLevel <String>] [<CommonParameters>]
+Get-SQLiteTransaction -ConnectionString <String> [-CreateDatabaseIfNotExists <Boolean>] [-IsolationLevel <String>] [<CommonParameters>]
 ```
 
 ## Parameters

@@ -19,11 +19,9 @@ customizable rules and settings.
 
 
 ```powershell
-Invoke-GenXdevScriptAnalyzer -ScriptFilePath <String> [<CommonParameters>]
+Invoke-GenXdevScriptAnalyzer -ScriptFilePath <String> [-EnableExit] [-Fix] [-Recurse] [-ReportSummary] [<CommonParameters>]
 
-Invoke-GenXdevScriptAnalyzer -ScriptDefinition <String> [<CommonParameters>]
-
-Invoke-GenXdevScriptAnalyzer [-EnableExit] [-Fix] [-Recurse] [-ReportSummary] [<CommonParameters>]
+Invoke-GenXdevScriptAnalyzer [-EnableExit] [-Fix] [-Recurse] [-ReportSummary] -ScriptDefinition <String> [<CommonParameters>]
 ```
 
 ## Parameters

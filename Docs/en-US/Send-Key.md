@@ -18,13 +18,11 @@ escape characters, and various timing options for reliable key delivery.
 
 
 ```powershell
-Send-Key -KeysToSend <String[]> [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [<CommonParameters>]
+Send-Key -KeysToSend <String[]> [-ProcessName <String>] [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [<CommonParameters>]
 
-Send-Key [-ProcessName <String>] [<CommonParameters>]
+Send-Key -KeysToSend <String[]> [-ProcessId <Int32>] [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [<CommonParameters>]
 
-Send-Key [-ProcessId <Int32>] [<CommonParameters>]
-
-Send-Key [-WindowHandle <Int64>] [<CommonParameters>]
+Send-Key -KeysToSend <String[]> [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [-WindowHandle <Int64>] [<CommonParameters>]
 ```
 
 ## Parameters

@@ -20,6 +20,8 @@
 
 
 ```powershell
+Get-Webbrowser [<CommonParameters>]
+
 Get-Webbrowser [-Chrome] [-Chromium] [-Edge] [-Firefox] [<CommonParameters>]
 ```
 

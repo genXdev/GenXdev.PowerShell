@@ -21,9 +21,7 @@ capabilities and detailed progress reporting for development workflows.
 
 
 ```powershell
-Assert-GenXdevTest [[-CmdletName] <String>] [[-TestFailedAction] <String>] [[-DefinitionMatches] <String>] [[-ModuleName] <String[]>] [-AllowLongRunningTests] [-AutoConsent] [-AutoConsentAllPackages] [-ExactMatch] [-FromScripts] [-NoLocal] [-OnlyPublished] [-OnlyReturnModuleNames] [-SessionOnly] [-SkipPesterTests] [-SkipPSAnalyzerTests] [-StackTraceVerbosity <String>] [-Verbosity <String>] [<CommonParameters>]
-
-Assert-GenXdevTest [-IncludeScripts] [-SkipModuleImports] [<CommonParameters>]
+Assert-GenXdevTest [[-CmdletName] <String>] [[-TestFailedAction] <String>] [[-DefinitionMatches] <String>] [[-ModuleName] <String[]>] [-AllowLongRunningTests] [-AutoConsent] [-AutoConsentAllPackages] [-ExactMatch] [-FromScripts] [-IncludeScripts] [-NoLocal] [-OnlyPublished] [-OnlyReturnModuleNames] [-SessionOnly] [-SkipModuleImports] [-SkipPesterTests] [-SkipPSAnalyzerTests] [-StackTraceVerbosity <String>] [-Verbosity <String>] [<CommonParameters>]
 ```
 
 ## Parameters

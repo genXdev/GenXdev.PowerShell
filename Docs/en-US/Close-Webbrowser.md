@@ -17,9 +17,7 @@ windows and background processes.
 
 
 ```powershell
-Close-Webbrowser [-Chrome] [-Chromium] [-Edge] [-Firefox] [<CommonParameters>]
-
-Close-Webbrowser [-All] [-Headless] [-IncludeBackgroundProcesses] [-PlayWright] [-Webkit] [<CommonParameters>]
+Close-Webbrowser [-All] [-Chrome] [-Chromium] [-Edge] [-Firefox] [-Headless] [-IncludeBackgroundProcesses] [-PlayWright] [-Webkit] [<CommonParameters>]
 ```
 
 ## Parameters

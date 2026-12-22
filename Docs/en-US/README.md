@@ -1,6 +1,6 @@
 # GenXdev — Cmdlet Reference
 
-Auto-generated cmdlet reference documentation. Last updated: 2026-12-20.
+Auto-generated cmdlet reference documentation. Last updated: 2026-12-22.
 
 ## GenXdev
 
@@ -126,7 +126,7 @@ Auto-generated cmdlet reference documentation. Last updated: 2026-12-20.
 | Command | Aliases | Description |
 |:---|:---|:---|
 | [Get-GitChangedFiles](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/Get-GitChangedFiles.md) | gitchanged | Get the list of changed files in a Git repository. |
-| [New-GitCommit](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-GitCommit.md) | commit | Creates and pushes a new git commit with all changes. |
+| [New-GitCommit](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/New-GitCommit.md) | commit | Creates a new git commit with all changes and pushes when an upstream is configured. |
 | [PermanentlyDeleteGitFolders](https://github.com/genXdev/GenXdev.PowerShell/blob/main/Docs/en-US/PermanentlyDeleteGitFolders.md) | &nbsp; | Permanently deletes specified folders from all branches in a Git repository. |
 
 ---

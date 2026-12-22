@@ -20,11 +20,11 @@ Provides a PowerShell interface for executing SQLite queries with support for:
 
 
 ```powershell
-Invoke-SQLiteStudio -ConnectionString <String> [<CommonParameters>]
-
-Invoke-SQLiteStudio -DatabaseFilePath <String> [<CommonParameters>]
-
 Invoke-SQLiteStudio -Queries <String[]> [[-SqlParameters] <Collections.Hashtable[]>] [-IsolationLevel <String>] [<CommonParameters>]
+
+Invoke-SQLiteStudio -ConnectionString <String> -Queries <String[]> [[-SqlParameters] <Collections.Hashtable[]>] [-IsolationLevel <String>] [<CommonParameters>]
+
+Invoke-SQLiteStudio -DatabaseFilePath <String> -Queries <String[]> [[-SqlParameters] <Collections.Hashtable[]>] [-IsolationLevel <String>] [<CommonParameters>]
 ```
 
 ## Parameters

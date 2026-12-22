@@ -18,11 +18,9 @@ parameter. Every row is returned as a hashtable keyed by column name.
 
 
 ```powershell
-Get-SQLServerTableData -ConnectionString <String> [<CommonParameters>]
+Get-SQLServerTableData -DatabaseName <String> [[-Server] <String>] -TableName <String> [[-Count] <Int32>] [<CommonParameters>]
 
-Get-SQLServerTableData -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
-
-Get-SQLServerTableData -TableName <String> [[-Count] <Int32>] [<CommonParameters>]
+Get-SQLServerTableData -ConnectionString <String> -TableName <String> [[-Count] <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

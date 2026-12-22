@@ -22,9 +22,7 @@ smaller files will be grouped based on filename only.
 
 
 ```powershell
-Find-DuplicateFiles [[-Name] <String[]>] [[-RelativeBasePath] <String>] [-AllDrives] [-AttributesToSkip <IO.FileAttributes>] [-CaseNameMatching <IO.MatchCasing>] [-Category <String[]>] [-CompareByteLength <Int32>] [-ComparePartial] [-DriveLetter <Char[]>] [-Exclude <String[]>] [-FollowSymlinkAndJunctions] [-IncludeAlternateFileStreams] [-IncludeNonTextFileMatching] [-IncludeOpticalDiskDrives] [-Input <Object>] [-LimitToRoot] [-MaxDegreeOfParallelism <Int32>] [-MaxFileSize <Int64>] [-MaxRecursionDepth <Int32>] [-MaxSearchUpDepth <Int32>] [-MinFileSize <Int64>] [-ModifiedAfter <DateTime>] [-ModifiedBefore <DateTime>] [-NoLinks] [-NoRecurse] [-PassThru] [-Root <String[]>] [-SearchADSContent] [-SearchDrives <String[]>] [-TimeoutSeconds <Int32>] [<CommonParameters>]
-
-Find-DuplicateFiles [[-Content] <String[]>] [-AllMatches] [-CaseSensitive] [-Context <Int32[]>] [-Culture <String>] [-Encoding <String>] [-List] [-NoEmphasis] [-NotMatch] [-Raw] [-SimpleMatch] [<CommonParameters>]
+Find-DuplicateFiles [[-Name] <String[]>] [[-Content] <String[]>] [[-RelativeBasePath] <String>] [-AllDrives] [-AllMatches] [-AttributesToSkip <IO.FileAttributes>] [-CaseNameMatching <IO.MatchCasing>] [-CaseSensitive] [-Category <String[]>] [-CompareByteLength <Int32>] [-ComparePartial] [-Context <Int32[]>] [-Culture <String>] [-DriveLetter <Char[]>] [-Encoding <String>] [-Exclude <String[]>] [-FollowSymlinkAndJunctions] [-IncludeAlternateFileStreams] [-IncludeNonTextFileMatching] [-IncludeOpticalDiskDrives] [-Input <Object>] [-LimitToRoot] [-List] [-MaxDegreeOfParallelism <Int32>] [-MaxFileSize <Int64>] [-MaxRecursionDepth <Int32>] [-MaxSearchUpDepth <Int32>] [-MinFileSize <Int64>] [-ModifiedAfter <DateTime>] [-ModifiedBefore <DateTime>] [-NoEmphasis] [-NoLinks] [-NoRecurse] [-NotMatch] [-PassThru] [-Raw] [-Root <String[]>] [-SearchADSContent] [-SearchDrives <String[]>] [-SimpleMatch] [-TimeoutSeconds <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

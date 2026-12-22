@@ -18,9 +18,9 @@ property.
 
 
 ```powershell
-Get-SQLiteTables -ConnectionString <String> [<CommonParameters>]
-
 Get-SQLiteTables -DatabaseFilePath <String> [<CommonParameters>]
+
+Get-SQLiteTables -ConnectionString <String> [<CommonParameters>]
 ```
 
 ## Parameters

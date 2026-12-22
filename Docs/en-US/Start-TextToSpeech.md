@@ -25,9 +25,7 @@ Clear-TextToSpeechCache.
 
 
 ```powershell
-Start-TextToSpeech -Lines <String[]> [<CommonParameters>]
-
-Start-TextToSpeech [[-VoiceId] <String>] [-ApiKey <String>] [-AudioDevice <String>] [-Force] [-Model <String>] [-NoCache] [-PassThru] [-Rate <String>] [-SessionOnly] [-Volume <String>] [-Wait] [<CommonParameters>]
+Start-TextToSpeech -Lines <String[]> [[-VoiceId] <String>] [-ApiKey <String>] [-AudioDevice <String>] [-Force] [-Model <String>] [-NoCache] [-PassThru] [-Rate <String>] [-SessionOnly] [-Volume <String>] [-Wait] [<CommonParameters>]
 ```
 
 ## Parameters

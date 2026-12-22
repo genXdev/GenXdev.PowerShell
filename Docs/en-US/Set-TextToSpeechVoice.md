@@ -18,11 +18,9 @@ default can be removed with -Clear.
 
 
 ```powershell
-Set-TextToSpeechVoice -Id <String> [-Preview] [-PreviewText <String>] [<CommonParameters>]
+Set-TextToSpeechVoice -Id <String> [-Preview] [-PreviewText <String>] [-SessionOnly] [<CommonParameters>]
 
-Set-TextToSpeechVoice -Clear [<CommonParameters>]
-
-Set-TextToSpeechVoice [-SessionOnly] [<CommonParameters>]
+Set-TextToSpeechVoice -Clear [-SessionOnly] [<CommonParameters>]
 ```
 
 ## Parameters

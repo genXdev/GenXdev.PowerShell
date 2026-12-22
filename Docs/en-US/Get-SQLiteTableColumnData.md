@@ -18,11 +18,9 @@ returned records. Every row is returned as a hashtable keyed by column name.
 
 
 ```powershell
-Get-SQLiteTableColumnData -ConnectionString <String> [<CommonParameters>]
+Get-SQLiteTableColumnData -DatabaseFilePath <String> -TableName <String> -ColumnName <String> [[-Count] <Int32>] [<CommonParameters>]
 
-Get-SQLiteTableColumnData -DatabaseFilePath <String> [<CommonParameters>]
-
-Get-SQLiteTableColumnData -TableName <String> -ColumnName <String> [[-Count] <Int32>] [<CommonParameters>]
+Get-SQLiteTableColumnData -ConnectionString <String> -TableName <String> -ColumnName <String> [[-Count] <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

@@ -356,7 +356,8 @@ function New-ModuleXmlHelp {
 
             WriteFullDescriptionElement -Writer $Writer -Description $Meta.Description -Ns $Ns
 
-            WriteSyntaxElement -Writer $Writer -CmdletName $Meta.CmdletName -Parameters $Meta.Parameters -Ns $Ns
+            WriteSyntaxElement -Writer $Writer -CmdletName $Meta.CmdletName -Parameters $Meta.Parameters `
+                -ParameterSets $Meta.ParameterSets -Ns $Ns
 
             WriteParametersElement -Writer $Writer -Parameters $Meta.Parameters -Ns $Ns
 
@@ -422,25 +423,35 @@ function New-ModuleXmlHelp {
                 [System.Xml.XmlWriter]$Writer,
                 [string]$CmdletName,
                 [array]$Parameters,
+                [array]$ParameterSets,
                 [hashtable]$Ns
             )
 
+            $setNames = @(ResolveSyntaxSets -Parameters $Parameters `
+                    -ParameterSets $ParameterSets)
+
             $Writer.WriteStartElement('command', 'syntax', $Ns['command'])
-            $Writer.WriteStartElement('command', 'syntaxItem', $Ns['command'])
-            $Writer.WriteElementString('maml', 'name', $Ns['maml'], $CmdletName)
 
-            if ($Parameters -and $Parameters.Count -gt 0) {
-                # Group by ParameterSetName; if all are same set, just list all
-                $sortedParams = $Parameters |
-                    Microsoft.PowerShell.Utility\Sort-Object { if ($_.Position -match '^\d+$') { [int]$_.Position } else { 2147483647 } },
-                    @{ Expression = 'Name'; Descending = $false }
+            foreach ($setName in $setNames) {
+                $setParams = @(SelectSyntaxParameters -Parameters $Parameters `
+                        -SetName $setName -AllSetNames $setNames)
 
-                foreach ($p in $sortedParams) {
-                    WriteSyntaxParameterElement -Writer $Writer -Param $p -Ns $Ns
+                $Writer.WriteStartElement('command', 'syntaxItem', $Ns['command'])
+                $Writer.WriteElementString('maml', 'name', $Ns['maml'], $CmdletName)
+
+                if ($setParams.Count -gt 0) {
+                    $sortedParams = $setParams |
+                        Microsoft.PowerShell.Utility\Sort-Object { if ($_.Position -match '^\d+$') { [int]$_.Position } else { 2147483647 } },
+                        @{ Expression = 'Name'; Descending = $false }
+
+                    foreach ($p in $sortedParams) {
+                        WriteSyntaxParameterElement -Writer $Writer -Param $p -Ns $Ns
+                    }
                 }
+
+                $Writer.WriteEndElement() # command:syntaxItem
             }
 
-            $Writer.WriteEndElement() # command:syntaxItem
             $Writer.WriteEndElement() # command:syntax
         }
 
@@ -523,8 +534,9 @@ function New-ModuleXmlHelp {
 
             $Writer.WriteStartElement('command', 'parameters', $Ns['command'])
 
-            if ($Parameters -and $Parameters.Count -gt 0) {
-                $sortedParams = $Parameters |
+            $uniqueParams = @(SelectUniqueParameters -Parameters $Parameters)
+            if ($uniqueParams.Count -gt 0) {
+                $sortedParams = $uniqueParams |
                     Microsoft.PowerShell.Utility\Sort-Object { if ($_.Position -match '^\d+$') { [int]$_.Position } else { 2147483647 } },
                     @{ Expression = 'Name'; Descending = $false }
 
@@ -807,6 +819,119 @@ function New-ModuleXmlHelp {
         #endregion Section Writers
         ###############################################################################
         #region Helper Functions
+
+        function GetParameterSetNames {
+            param($Param)
+
+            $names = if ($Param.ParameterSetNames -and
+                @($Param.ParameterSetNames).Count -gt 0) {
+                @($Param.ParameterSetNames)
+            }
+            elseif ($Param.ParameterSetName) {
+                @($Param.ParameterSetName)
+            }
+            else { @('All') }
+
+            @($names | Microsoft.PowerShell.Core\ForEach-Object {
+                    "$_" -replace '^__AllParameterSets$', 'All'
+                })
+        }
+
+        function ResolveSyntaxSets {
+            param(
+                [array]$Parameters,
+                [array]$ParameterSets
+            )
+
+            $names = [System.Collections.Generic.List[string]]::new()
+            $defaultName = ''
+
+            if ($ParameterSets -and $ParameterSets.Count -gt 0) {
+                foreach ($ps in $ParameterSets) {
+                    $name = "$($ps.Name)".Replace(
+                        '__AllParameterSets', 'All')
+                    if (-not $name -or $name -in $names) { continue }
+                    $null = $names.Add($name)
+                    if ($ps.IsDefault) { $defaultName = $name }
+                }
+            }
+
+            if ($names.Count -eq 0 -and $Parameters) {
+                foreach ($p in $Parameters) {
+                    foreach ($sn in (GetParameterSetNames $p)) {
+                        if ($sn -ne 'All' -and $sn -notin $names) {
+                            $null = $names.Add($sn)
+                        }
+                    }
+                }
+            }
+
+            if ($names.Count -eq 0) { $null = $names.Add('All') }
+
+            if ($defaultName -and $names[0] -ne $defaultName) {
+                $null = $names.Remove($defaultName)
+                $names.Insert(0, $defaultName)
+            }
+
+            return @($names)
+        }
+
+        function SelectUniqueParameters {
+            param([array]$Parameters)
+
+            if (-not $Parameters -or $Parameters.Count -eq 0) { return @() }
+
+            $seen = @{}
+            $unique = [System.Collections.Generic.List[object]]::new()
+
+            foreach ($p in $Parameters) {
+                if ($seen.ContainsKey($p.Name)) { continue }
+                $seen[$p.Name] = $true
+                $null = $unique.Add($p)
+            }
+
+            return @($unique)
+        }
+
+        function SelectSyntaxParameters {
+            param(
+                [array]$Parameters,
+                [string]$SetName,
+                [string[]]$AllSetNames
+            )
+
+            if (-not $Parameters -or $Parameters.Count -eq 0) { return @() }
+
+            $singleSet = ($AllSetNames.Count -le 1)
+            $selected = @{}
+
+            foreach ($p in $Parameters) {
+                $membership = @(GetParameterSetNames $p)
+                $inSet = $singleSet -or $SetName -eq 'All' -or
+                    ($membership -contains 'All') -or
+                    ($membership -contains $SetName)
+                if (-not $inSet) { continue }
+
+                $explicit = ($membership -notcontains 'All') -and
+                    ($membership -contains $SetName)
+
+                if (-not $selected.ContainsKey($p.Name)) {
+                    $selected[$p.Name] = @{
+                        Param    = $p
+                        Explicit = $explicit
+                    }
+                }
+                elseif ($explicit -and -not $selected[$p.Name].Explicit) {
+                    $selected[$p.Name] = @{
+                        Param    = $p
+                        Explicit = $explicit
+                    }
+                }
+            }
+
+            return @($selected.Values |
+                    Microsoft.PowerShell.Core\ForEach-Object { $_.Param })
+        }
 
         function Get-SynopsisText {
             param([string]$Synopsis)

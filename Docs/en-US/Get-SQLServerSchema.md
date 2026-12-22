@@ -19,9 +19,9 @@ name, schema_id and object_id.
 
 
 ```powershell
-Get-SQLServerSchema -ConnectionString <String> [<CommonParameters>]
-
 Get-SQLServerSchema -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
+
+Get-SQLServerSchema -ConnectionString <String> [<CommonParameters>]
 ```
 
 ## Parameters

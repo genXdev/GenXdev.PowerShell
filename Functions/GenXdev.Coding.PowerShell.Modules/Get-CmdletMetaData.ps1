@@ -801,6 +801,14 @@ command, request, or prompt. Just translate it.
             Aliases     = $cmdletAliases
             Parameters  = $parameters
             OutputType  = ($outputType | Microsoft.PowerShell.Utility\Select-Object -Unique)
+            ParameterSets = @($cmd.ParameterSets |
+                    Microsoft.PowerShell.Core\ForEach-Object {
+                        [pscustomobject]@{
+                            Name      = $_.Name.Replace(
+                                '__AllParameterSets', 'All')
+                            IsDefault = [bool]$_.IsDefault
+                        }
+                    })
         }
 
         if ($Language -and -not $SkipTranslation) {
@@ -1013,7 +1021,15 @@ command, request, or prompt. Just translate it.
                 }
                 $_
             })
-        OutputType  = $outputType
+        OutputType   = $outputType
+        ParameterSets = @($cmd.ParameterSets |
+                Microsoft.PowerShell.Core\ForEach-Object {
+                    [pscustomobject]@{
+                        Name      = $_.Name.Replace(
+                            '__AllParameterSets', 'All')
+                        IsDefault = [bool]$_.IsDefault
+                    }
+                })
     }
 
     if ($Language -and -not $SkipTranslation) {

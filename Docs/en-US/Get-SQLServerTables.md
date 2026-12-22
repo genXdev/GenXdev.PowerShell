@@ -18,9 +18,9 @@ hashtable with a name property, sorted by name.
 
 
 ```powershell
-Get-SQLServerTables -ConnectionString <String> [<CommonParameters>]
-
 Get-SQLServerTables -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
+
+Get-SQLServerTables -ConnectionString <String> [<CommonParameters>]
 ```
 
 ## Parameters

@@ -18,9 +18,9 @@ string or a direct path to the database file.
 
 
 ```powershell
-Get-SQLiteViews -ConnectionString <String> [<CommonParameters>]
-
 Get-SQLiteViews -DatabaseFilePath <String> [<CommonParameters>]
+
+Get-SQLiteViews -ConnectionString <String> [<CommonParameters>]
 ```
 
 ## Parameters

@@ -17,11 +17,11 @@ bookmark bar or specified folders. Firefox import is not currently supported.
 
 
 ```powershell
-Import-BrowserBookmarks [[-InputFile] <String>] [<CommonParameters>]
-
-Import-BrowserBookmarks [[-Bookmarks] <Array>] [<CommonParameters>]
-
 Import-BrowserBookmarks [-Chrome] [-Edge] [-Firefox] [<CommonParameters>]
+
+Import-BrowserBookmarks [[-InputFile] <String>] [-Chrome] [-Edge] [-Firefox] [<CommonParameters>]
+
+Import-BrowserBookmarks [[-Bookmarks] <Array>] [-Chrome] [-Edge] [-Firefox] [<CommonParameters>]
 ```
 
 ## Parameters

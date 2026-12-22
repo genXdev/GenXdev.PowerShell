@@ -19,9 +19,9 @@ validation of the URL and ensures proper page loading through async operations.
 ```powershell
 Set-WebbrowserTabLocation -Url <String> [-ByReference <PSObject>] [-Chromium] [-Firefox] [-NoAutoSelectTab] [-Page <Object>] [-Webkit] [<CommonParameters>]
 
-Set-WebbrowserTabLocation [-Edge] [<CommonParameters>]
+Set-WebbrowserTabLocation -Url <String> [-ByReference <PSObject>] [-Chromium] [-Edge] [-Firefox] [-NoAutoSelectTab] [-Page <Object>] [-Webkit] [<CommonParameters>]
 
-Set-WebbrowserTabLocation [-Chrome] [<CommonParameters>]
+Set-WebbrowserTabLocation -Url <String> [-ByReference <PSObject>] [-Chrome] [-Chromium] [-Firefox] [-NoAutoSelectTab] [-Page <Object>] [-Webkit] [<CommonParameters>]
 ```
 
 ## Parameters

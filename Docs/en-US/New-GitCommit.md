@@ -4,11 +4,11 @@
 
 ## Synopsis
 
-> Creates and pushes a new git commit with all changes.
+> Creates a new git commit with all changes and pushes when an upstream is configured.
 
 ## Description
 
-Stages all changes in the current git repository, creates a commit with the specified title, and pushes the changes to the remote origin. Automatically sets up upstream tracking if needed.
+Stages all changes in the current git repository, creates a commit with the specified title, and pushes the changes when the current branch has an upstream configured. Local-only repositories without an upstream are committed without pushing.
 
 
 ## Syntax

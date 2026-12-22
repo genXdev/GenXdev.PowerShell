@@ -18,11 +18,9 @@ a hashtable keyed by column name.
 
 
 ```powershell
-Get-SQLServerViewData -ConnectionString <String> [<CommonParameters>]
+Get-SQLServerViewData -DatabaseName <String> [[-Server] <String>] -ViewName <String> [[-Count] <Int32>] [<CommonParameters>]
 
-Get-SQLServerViewData -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
-
-Get-SQLServerViewData -ViewName <String> [[-Count] <Int32>] [<CommonParameters>]
+Get-SQLServerViewData -ConnectionString <String> -ViewName <String> [[-Count] <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters

@@ -18,11 +18,9 @@ column is returned as a hashtable.
 
 
 ```powershell
-Get-SQLiteTableSchema -ConnectionString <String> [<CommonParameters>]
+Get-SQLiteTableSchema -DatabaseFilePath <String> -TableName <String> [<CommonParameters>]
 
-Get-SQLiteTableSchema -DatabaseFilePath <String> [<CommonParameters>]
-
-Get-SQLiteTableSchema -TableName <String> [<CommonParameters>]
+Get-SQLiteTableSchema -ConnectionString <String> -TableName <String> [<CommonParameters>]
 ```
 
 ## Parameters

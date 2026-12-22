@@ -15,11 +15,9 @@ Uses t = d / c, with c depending on medium.
 
 
 ```powershell
-Get-LightTravelTimeByDistance -DistanceInMeters <Double> [[-As] <String>] [<CommonParameters>]
+Get-LightTravelTimeByDistance -DistanceInMeters <Double> [[-SpeedOfLightInMetersPerSecond] <Double>] [[-As] <String>] [<CommonParameters>]
 
-Get-LightTravelTimeByDistance [[-SpeedOfLightInMetersPerSecond] <Double>] [<CommonParameters>]
-
-Get-LightTravelTimeByDistance -Medium <String> [<CommonParameters>]
+Get-LightTravelTimeByDistance -DistanceInMeters <Double> -Medium <String> [[-As] <String>] [<CommonParameters>]
 ```
 
 ## Parameters

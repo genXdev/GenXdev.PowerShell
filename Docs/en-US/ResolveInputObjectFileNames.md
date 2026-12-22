@@ -22,9 +22,9 @@ alternate data streams, and more.
 ```powershell
 ResolveInputObjectFileNames [[-InputObject] <Object>] [[-RelativeBasePath] <String>] [-AllDrives] [-File] [-IncludeAlternateFileStreams] [-NoRecurse] [-PassThru] [<CommonParameters>]
 
-ResolveInputObjectFileNames [[-Pattern] <String>] [<CommonParameters>]
+ResolveInputObjectFileNames [[-InputObject] <Object>] [[-Pattern] <String>] [[-RelativeBasePath] <String>] [-AllDrives] [-File] [-IncludeAlternateFileStreams] [-NoRecurse] [-PassThru] [<CommonParameters>]
 
-ResolveInputObjectFileNames [-Directory] [-FilesAndDirectories] [<CommonParameters>]
+ResolveInputObjectFileNames [[-InputObject] <Object>] [[-RelativeBasePath] <String>] [-AllDrives] [-Directory] [-File] [-FilesAndDirectories] [-IncludeAlternateFileStreams] [-NoRecurse] [-PassThru] [<CommonParameters>]
 ```
 
 ## Parameters

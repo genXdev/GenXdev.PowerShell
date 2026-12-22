@@ -18,9 +18,7 @@ parameter.
 
 
 ```powershell
-Show-GenXdevCmdLetInIde -CmdletName <String> [[-ModuleName] <String[]>] [-AutoConsent] [-AutoConsentAllPackages] [-ChangedirectoryOnly] [-Code] [-CoPilot] [-EditPrompt] [-FromScripts] [-KeysToSend <String[]>] [-NoLocal] [-OnlyPublished] [-Prompt <String>] [-Search] [-SessionOnly] [-UnitTests] [-VisualStudio] [<CommonParameters>]
-
-Show-GenXdevCmdLetInIde [[-BaseModuleName] <String>] [[-Synopsis] <String>] [[-Description] <String>] [[-CmdletAliases] <String[]>] [-New] [-PromptKey <String>] [<CommonParameters>]
+Show-GenXdevCmdLetInIde -CmdletName <String> [[-ModuleName] <String[]>] [[-BaseModuleName] <String>] [[-Synopsis] <String>] [[-Description] <String>] [[-CmdletAliases] <String[]>] [-AutoConsent] [-AutoConsentAllPackages] [-ChangedirectoryOnly] [-Code] [-CoPilot] [-EditPrompt] [-FromScripts] [-KeysToSend <String[]>] [-New] [-NoLocal] [-OnlyPublished] [-Prompt <String>] [-PromptKey <String>] [-Search] [-SessionOnly] [-UnitTests] [-VisualStudio] [<CommonParameters>]
 ```
 
 ## Parameters

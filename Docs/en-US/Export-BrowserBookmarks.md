@@ -18,9 +18,7 @@ preservation of their structure and metadata.
 
 
 ```powershell
-Export-BrowserBookmarks -OutputFile <String> [-Chrome] [-Edge] [<CommonParameters>]
-
-Export-BrowserBookmarks [-Firefox] [<CommonParameters>]
+Export-BrowserBookmarks -OutputFile <String> [-Chrome] [-Edge] [-Firefox] [<CommonParameters>]
 ```
 
 ## Parameters

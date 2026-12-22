@@ -15,11 +15,9 @@ Uses the formula distance = speed * time, with default speed of sound in air.
 
 
 ```powershell
-Get-SoundTravelDistanceByTime -TimeInSeconds <Double> [[-As] <String>] [<CommonParameters>]
+Get-SoundTravelDistanceByTime -TimeInSeconds <Double> [[-SpeedOfSoundInMetersPerSecond] <Double>] [[-As] <String>] [<CommonParameters>]
 
-Get-SoundTravelDistanceByTime [[-SpeedOfSoundInMetersPerSecond] <Double>] [<CommonParameters>]
-
-Get-SoundTravelDistanceByTime -Medium <String> [<CommonParameters>]
+Get-SoundTravelDistanceByTime -TimeInSeconds <Double> -Medium <String> [[-As] <String>] [<CommonParameters>]
 ```
 
 ## Parameters

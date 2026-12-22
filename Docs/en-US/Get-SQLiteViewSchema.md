@@ -18,11 +18,9 @@ requested view as a hashtable with a sql property.
 
 
 ```powershell
-Get-SQLiteViewSchema -ConnectionString <String> [<CommonParameters>]
+Get-SQLiteViewSchema -DatabaseFilePath <String> -ViewName <String> [<CommonParameters>]
 
-Get-SQLiteViewSchema -DatabaseFilePath <String> [<CommonParameters>]
-
-Get-SQLiteViewSchema -ViewName <String> [<CommonParameters>]
+Get-SQLiteViewSchema -ConnectionString <String> -ViewName <String> [<CommonParameters>]
 ```
 
 ## Parameters

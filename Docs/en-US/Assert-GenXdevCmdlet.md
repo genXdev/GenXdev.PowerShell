@@ -18,9 +18,7 @@ and can open files in Visual Studio Code or Visual Studio.
 
 
 ```powershell
-Assert-GenXdevCmdlet [[-CmdletName] <String>] [[-PromptKey] <String>] [[-Prompt] <String>] [-Code] [-FromScripts] [-Integrate] [-ModuleName <String[]>] [-NoLocal] [-OnlyPublished] [-VisualStudio] [<CommonParameters>]
-
-Assert-GenXdevCmdlet [-EditPrompt] [<CommonParameters>]
+Assert-GenXdevCmdlet [[-CmdletName] <String>] [[-PromptKey] <String>] [[-Prompt] <String>] [-Code] [-EditPrompt] [-FromScripts] [-Integrate] [-ModuleName <String[]>] [-NoLocal] [-OnlyPublished] [-VisualStudio] [<CommonParameters>]
 ```
 
 ## Parameters

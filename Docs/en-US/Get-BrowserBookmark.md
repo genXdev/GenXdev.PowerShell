@@ -21,7 +21,7 @@ installation when reading Firefox bookmarks.
 ```powershell
 Get-BrowserBookmark [-AutoConsent] [-AutoConsentAllPackages] [-Chrome] [-Edge] [-SessionOnly] [<CommonParameters>]
 
-Get-BrowserBookmark [-Firefox] [<CommonParameters>]
+Get-BrowserBookmark [-AutoConsent] [-AutoConsentAllPackages] [-Chrome] [-Edge] [-Firefox] [-SessionOnly] [<CommonParameters>]
 ```
 
 ## Parameters

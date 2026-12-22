@@ -19,11 +19,9 @@ name.
 
 
 ```powershell
-Get-SQLServerViewColumnData -ConnectionString <String> [<CommonParameters>]
+Get-SQLServerViewColumnData -DatabaseName <String> [[-Server] <String>] -ViewName <String> -ColumnName <String> [[-Count] <Int32>] [<CommonParameters>]
 
-Get-SQLServerViewColumnData -DatabaseName <String> [[-Server] <String>] [<CommonParameters>]
-
-Get-SQLServerViewColumnData -ViewName <String> -ColumnName <String> [[-Count] <Int32>] [<CommonParameters>]
+Get-SQLServerViewColumnData -ConnectionString <String> -ViewName <String> -ColumnName <String> [[-Count] <Int32>] [<CommonParameters>]
 ```
 
 ## Parameters
