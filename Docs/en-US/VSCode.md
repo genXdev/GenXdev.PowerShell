@@ -18,7 +18,7 @@ opening multiple files from terminal searches.
 
 
 ```powershell
-VSCode -FilePath <String[]> [-AutoConsent] [-AutoConsentAllPackages] [-Copilot] [-SessionOnly] [<CommonParameters>]
+VSCode -FilePath <String[]> [-AutoConsent] [-AutoConsentAllPackages] [-Copilot] [-SessionOnly] [-SkipPSModuleDev] [<CommonParameters>]
 ```
 
 ## Parameters
@@ -30,6 +30,7 @@ VSCode -FilePath <String[]> [-AutoConsent] [-AutoConsentAllPackages] [-Copilot] 
 | `-AutoConsent` | SwitchParameter | ☐ | Automatically consent to this installation<br>type and set persistent flag.. |
 | `-AutoConsentAllPackages` | SwitchParameter | ☐ | Automatically consent to third-party software<br>installations. Useful for unattended or CI/CD<br>scenarios. |
 | `-SessionOnly` | SwitchParameter | ☐ | Use alternative settings stored in session<br>for  preferences |
+| `-SkipPSModuleDev` | SwitchParameter | ☐ | Skip PowerShell module development setup when<br>ensuring VS Code. |
 
 ## Examples
 
@@ -110,6 +111,21 @@ Get-ChildItem *.js -Recurse | VSCode
 ### `-SessionOnly`
 
 > Use alternative settings stored in session for  preferences
+
+| Property | Value |
+|:---|:---|
+| **Required?** | No |
+| **Position?** | Named |
+| **Default value** | *(none)* |
+| **Accept pipeline input?** | False |
+| **Aliases** | *(none)* |
+| **Accept wildcard characters?** | No |
+
+<hr/>
+
+### `-SkipPSModuleDev`
+
+> Skip PowerShell module development setup when ensuring VS Code.
 
 | Property | Value |
 |:---|:---|

@@ -4,11 +4,12 @@
 Imports GenXdev JavaScript bookmarklets into browser bookmark collections.
 
 .DESCRIPTION
-This function scans a directory for GenXdev bookmarklet files with the
-.bookmarklet.txt extension and imports them into the specified web browser
-as bookmarks. The bookmarklets are placed in browser-specific folders and
-can be used as interactive tools in web pages. The function supports Edge,
-Chrome, and Firefox browsers and provides a preview mode for safety.
+This function reads GenXdev bookmarklets from either a .json file or a
+directory containing bookmarklet files with the .bookmarklet.txt extension
+and imports them into the specified web browser as bookmarks. The
+bookmarklets are placed in browser-specific folders and can be used as
+interactive tools in web pages. The function supports Edge, Chrome, and
+Firefox browsers and provides a preview mode for safety.
 
 .LICENSE
 Copyright (C) 2026 René Vaessen / GenXdev
@@ -27,9 +28,10 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
 
 .PARAMETER SnippetsPath
-The file system path to the directory containing bookmarklet snippet files.
-Each file should have a .bookmarklet.txt extension and contain JavaScript
-code that can be executed as a bookmarklet in web browsers.
+The file system path to a .json file containing bookmarklets, or to a
+directory containing bookmarklet snippet files. Each snippet file should
+have a .bookmarklet.txt extension and contain JavaScript code that can be
+executed as a bookmarklet in web browsers.
 
 .PARAMETER TargetFolder
 The target browser bookmark folder where the bookmarklets will be imported.
@@ -77,9 +79,9 @@ function Import-GenXdevBookmarkletMenu {
         [Parameter(
             Mandatory = $false,
             Position = 0,
-            HelpMessage = "Path to directory containing bookmarklet snippet files"
+            HelpMessage = "Path to a bookmarklet JSON file or a directory with bookmarklet snippet files"
         )]
-        [string] $SnippetsPath = "$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets",
+        [string] $SnippetsPath = "$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets.json",
         ###############################################################################
         [Parameter(
             Mandatory = $false,
@@ -113,19 +115,11 @@ function Import-GenXdevBookmarkletMenu {
 
     begin {
 
-        # validate the snippets directory exists before proceeding
-        if (Microsoft.PowerShell.Management\Test-Path $SnippetsPath) {
+        # validate the snippets path exists before proceeding
+        $snippetsItem = Microsoft.PowerShell.Management\Get-Item -LiteralPath $SnippetsPath -ErrorAction SilentlyContinue
 
-            # change to the snippets directory for file operations
-            Microsoft.PowerShell.Management\Set-Location $SnippetsPath
+        if ($null -eq $snippetsItem) {
 
-            Microsoft.PowerShell.Utility\Write-Verbose (
-                "Changed directory to snippets path: ${SnippetsPath}"
-            )
-        }
-        else {
-
-            # output error message when snippets directory is not found
             Microsoft.PowerShell.Utility\Write-Error "Snippets path not found: ${SnippetsPath}"
 
             return
@@ -133,21 +127,6 @@ function Import-GenXdevBookmarkletMenu {
     }
 
     process {
-
-        # find all bookmarklet files with the expected extension
-        $bookmarkletFiles = Microsoft.PowerShell.Management\Get-ChildItem -Filter "*.bookmarklet.txt"
-
-        # check if any bookmarklet files were found in the directory
-        if ($bookmarkletFiles.Count -eq 0) {
-
-            Microsoft.PowerShell.Utility\Write-Warning "No bookmarklet files found in ${SnippetsPath}"
-
-            return
-        }
-
-        Microsoft.PowerShell.Utility\Write-Verbose (
-            "Found $($bookmarkletFiles.Count) snippet files to import"
-        )
 
         # determine target folder path based on selected browser
         if ([string]::IsNullOrEmpty($TargetFolder)) {
@@ -172,36 +151,103 @@ function Import-GenXdevBookmarkletMenu {
             }
             else {
 
-                # default to Edge browser when no browser is specified
-                $TargetFolder = "Edge\Bookmarks Bar\▼"
+                $defaultBrowser = GenXdev\Get-DefaultWebbrowser
 
-                $Edge = $true
+                if ($defaultBrowser.Name -like '*Edge*') {
+
+                    $TargetFolder = "Edge\Bookmarks Bar\▼"
+
+                    $Edge = $true
+                }
+                elseif ($defaultBrowser.Name -like '*Chrome*') {
+
+                    $TargetFolder = "Chrome\Bookmarks Bar\▼"
+
+                    $Chrome = $true
+                }
+                elseif ($defaultBrowser.Name -like '*Firefox*') {
+
+                    $TargetFolder = "Firefox\▼"
+
+                    $Firefox = $true
+                }
+                else {
+
+                    Microsoft.PowerShell.Utility\Write-Error "Default browser is not Edge, Chrome, or Firefox: $($defaultBrowser.Name)"
+
+                    return
+                }
             }
         }
 
-        Microsoft.PowerShell.Utility\Write-Verbose (
-            "Target folder: ${TargetFolder}"
-        )
+        Microsoft.PowerShell.Utility\Write-Verbose "Target folder: ${TargetFolder}"
 
-        # create bookmark objects from each bookmarklet file
-        $bookmarksToImport = $bookmarkletFiles |
-            Microsoft.PowerShell.Core\ForEach-Object {
+        if ($snippetsItem.PSIsContainer) {
 
-                # read the javascript content from the bookmarklet file
-                $bookmarkletUrl = Microsoft.PowerShell.Management\Get-Content $_.FullName -Raw
+            # find all bookmarklet files with the expected extension
+            $bookmarkletFiles = @(Microsoft.PowerShell.Management\Get-ChildItem -LiteralPath $snippetsItem.FullName -Filter "*.bookmarklet.txt" -File)
 
-                # extract bookmark name by removing the file extension
-                $bookmarkName = $_.BaseName -replace '\.bookmarklet$', ''
+            # check if any bookmarklet files were found in the directory
+            if ($bookmarkletFiles.Count -eq 0) {
 
-                # create structured bookmark object for import operation
-                [PSCustomObject]@{
-                    Name         = $bookmarkName
-                    URL          = $bookmarkletUrl.Trim()
-                    Folder       = $TargetFolder
-                    DateAdded    = $_.CreationTime
-                    DateModified = $_.LastWriteTime
-                }
+                Microsoft.PowerShell.Utility\Write-Warning "No bookmarklet files found in $($snippetsItem.FullName)"
+
+                return
             }
+
+            Microsoft.PowerShell.Utility\Write-Verbose "Found $($bookmarkletFiles.Count) snippet files to import"
+
+            # create bookmark objects from each bookmarklet file
+            $bookmarksToImport = @($bookmarkletFiles | Microsoft.PowerShell.Core\ForEach-Object {
+
+                    # read the javascript content from the bookmarklet file
+                    $bookmarkletUrl = Microsoft.PowerShell.Management\Get-Content -LiteralPath $_.FullName -Raw
+
+                    # extract bookmark name by removing the file extension
+                    $bookmarkName = $_.BaseName -replace '\.bookmarklet$', ''
+
+                    # create structured bookmark object for import operation
+                    [PSCustomObject]@{
+                        Name         = $bookmarkName
+                        URL          = $bookmarkletUrl.Trim()
+                        Folder       = $TargetFolder
+                        DateAdded    = $_.CreationTime
+                        DateModified = $_.LastWriteTime
+                    }
+                })
+        }
+        else {
+
+            if ($snippetsItem.Extension -ne '.json') {
+
+                Microsoft.PowerShell.Utility\Write-Error "Snippets file must have a .json extension: $($snippetsItem.FullName)"
+
+                return
+            }
+
+            $snippetData = @(Microsoft.PowerShell.Management\Get-Content -LiteralPath $snippetsItem.FullName -Raw | Microsoft.PowerShell.Utility\ConvertFrom-Json)
+
+            if ($snippetData.Count -eq 0) {
+
+                Microsoft.PowerShell.Utility\Write-Warning "No bookmarklets found in $($snippetsItem.FullName)"
+
+                return
+            }
+
+            Microsoft.PowerShell.Utility\Write-Verbose "Found $($snippetData.Count) snippets to import"
+
+            # create bookmark objects from each json entry
+            $bookmarksToImport = @($snippetData | Microsoft.PowerShell.Core\ForEach-Object {
+
+                    [PSCustomObject]@{
+                        Name         = $_.Name
+                        URL          = ([string]$_.URL).Trim()
+                        Folder       = $TargetFolder
+                        DateAdded    = $snippetsItem.CreationTime
+                        DateModified = $snippetsItem.LastWriteTime
+                    }
+                })
+        }
 
         # check if user wants to proceed with the import operation
         if (-not $PSCmdlet.ShouldProcess(
@@ -238,7 +284,7 @@ function Import-GenXdevBookmarkletMenu {
         # execute the bookmark import operation with error handling
         try {
 
-            GenXdev\Import-BrowserBookmarks @importParams -Verbose
+            GenXdev\Import-BrowserBookmarks @importParams
 
             Microsoft.PowerShell.Utility\Write-Host (
                 "Successfully imported snippets as bookmarks!"
@@ -257,21 +303,6 @@ function Import-GenXdevBookmarkletMenu {
     }
 
     end {
-
-         # check if user wants to proceed with the import operation
-        if (-not $PSCmdlet.ShouldProcess(
-            "Close any open browser instances",
-            "Close browsers",
-            "Confirm Browser Closure")) {
-
-            return
-        }
-        $params = GenXdev\Copy-IdenticalParamValues `
-            -BoundParameters $PSBoundParameters `
-            -FunctionName 'GenXdev\Close-Webbrowser' `
-            -DefaultValues (Microsoft.PowerShell.Utility\Get-Variable -Scope Local -ErrorAction SilentlyContinue);
-
-        GenXdev\Close-Webbrowser @params
     }
 }
 ################################################################################

@@ -8,7 +8,12 @@
 
 ## Description
 
-This function scans a directory for GenXdev bookmarklet files with the
+This function reads GenXdev bookmarklets from either a .json file or a
+directory containing bookmarklet files with the .bookmarklet.txt extension
+and imports them into the specified web browser as bookmarks. The
+bookmarklets are placed in browser-specific folders and can be used as
+interactive tools in web pages. The function supports Edge, Chrome, and
+Firefox browsers and provides a preview mode for safety.
 
 
 ## Syntax
@@ -22,7 +27,7 @@ Import-GenXdevBookmarkletMenu [[-SnippetsPath] <String>] [[-TargetFolder] <Strin
 
 | Name | Type | Required | Description |
 |:---|:---|:---:|:---|
-| `-SnippetsPath` | String | ☐ | Path to directory containing bookmarklet<br>snippet files |
+| `-SnippetsPath` | String | ☐ | Path to a bookmarklet JSON file or a<br>directory with bookmarklet snippet files |
 | `-TargetFolder` | String | ☐ | Target bookmark folder in browser bookmark<br>structure |
 | `-Edge` | SwitchParameter | ☐ | Import bookmarklets into Microsoft Edge<br>browser |
 | `-Chrome` | SwitchParameter | ☐ | Import bookmarklets into Google Chrome<br>browser |
@@ -50,13 +55,13 @@ Google Chrome without actually performing the import operation.
 
 ### `-SnippetsPath <String>`
 
-> Path to directory containing bookmarklet snippet files
+> Path to a bookmarklet JSON file or a directory with bookmarklet snippet files
 
 | Property | Value |
 |:---|:---|
 | **Required?** | No |
 | **Position?** | 0 |
-| **Default value** | `"$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets"` |
+| **Default value** | `"$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets.json"` |
 | **Accept pipeline input?** | False |
 | **Aliases** | *(none)* |
 | **Accept wildcard characters?** | No |

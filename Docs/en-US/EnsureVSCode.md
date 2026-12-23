@@ -18,7 +18,7 @@ configures specific extension settings.
 
 
 ```powershell
-EnsureVSCode [-AutoConsent] [-AutoConsentAllPackages] [-Force] [-SessionOnly] [<CommonParameters>]
+EnsureVSCode [-AutoConsent] [-AutoConsentAllPackages] [-Force] [-SessionOnly] [-SkipPSModuleDev] [<CommonParameters>]
 ```
 
 ## Parameters
@@ -29,6 +29,7 @@ EnsureVSCode [-AutoConsent] [-AutoConsentAllPackages] [-Force] [-SessionOnly] [<
 | `-AutoConsent` | SwitchParameter | ☐ | Automatically consent to VSCode and extension<br>installation and set persistent flag. |
 | `-AutoConsentAllPackages` | SwitchParameter | ☐ | Automatically consent to third-party software<br>installation and set persistent flag for all<br>packages. |
 | `-SessionOnly` | SwitchParameter | ☐ | Only auto consent during session |
+| `-SkipPSModuleDev` | SwitchParameter | ☐ | Skip PowerShell module development setup in<br>the profile  folder and MCP token setup;<br>still ensure Visual Studio Code is installed <br>and keyboard shortcuts are configured. |
 
 ## Examples
 
@@ -88,6 +89,21 @@ EnsureVSCode
 ### `-SessionOnly`
 
 > Only auto consent during session
+
+| Property | Value |
+|:---|:---|
+| **Required?** | No |
+| **Position?** | Named |
+| **Default value** | *(none)* |
+| **Accept pipeline input?** | False |
+| **Aliases** | *(none)* |
+| **Accept wildcard characters?** | No |
+
+<hr/>
+
+### `-SkipPSModuleDev`
+
+> Skip PowerShell module development setup in the profile  folder and MCP token setup; still ensure Visual Studio Code is installed  and keyboard shortcuts are configured.
 
 | Property | Value |
 |:---|:---|

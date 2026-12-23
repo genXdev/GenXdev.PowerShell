@@ -262,8 +262,12 @@ function Import-BrowserBookmarks {
                 -ChildPath 'Microsoft\Edge\User Data\Default\Bookmarks'
 
             if ($PSCmdlet.ShouldProcess($bookmarksFilePath, 'Import bookmarks to Microsoft Edge')) {
+
+                # close the browser and all its subprocesses before writing bookmarks
+                GenXdev\Close-Webbrowser -Edge -IncludeBackgroundProcesses
+
                 Microsoft.PowerShell.Utility\Write-Verbose "Writing bookmarks to Edge at: $bookmarksFilePath"
-                GenXdev\Write-Bookmarks -BookmarksFilePath $bookmarksFilePath `
+                Write-Bookmarks -BookmarksFilePath $bookmarksFilePath `
                     -BookmarksToWrite $importedBookmarks
             }
         }
@@ -276,14 +280,31 @@ function Import-BrowserBookmarks {
                 return
             }
 
-            # modern Chrome uses AccountBookmarks for synced bookmarks
+            # write to the local bookmarks file; AccountBookmarks is owned by Chrome Sync
             $bookmarksFilePath = Microsoft.PowerShell.Management\Join-Path `
                 -Path $env:LOCALAPPDATA `
-                -ChildPath 'Google\Chrome\User Data\Default\AccountBookmarks'
+                -ChildPath 'Google\Chrome\User Data\Default\Bookmarks'
+
+            # remove encrypted local bookmarks so Chrome falls back to the plain file
+            $encryptedBookmarksPath = Microsoft.PowerShell.Management\Join-Path `
+                -Path $env:LOCALAPPDATA `
+                -ChildPath 'Google\Chrome\User Data\Default\EncryptedBookmarks2'
 
             if ($PSCmdlet.ShouldProcess($bookmarksFilePath, 'Import bookmarks to Google Chrome')) {
+
+                # close the browser and all its subprocesses before writing bookmarks
+                GenXdev\Close-Webbrowser -Chrome -IncludeBackgroundProcesses
+
+                if (Microsoft.PowerShell.Management\Test-Path -LiteralPath $encryptedBookmarksPath) {
+
+                    $encryptedBookmarksBackupPath = "$encryptedBookmarksPath.preimport"
+                    Microsoft.PowerShell.Utility\Write-Verbose "Renaming encrypted Chrome bookmarks file to: $encryptedBookmarksBackupPath"
+                    Microsoft.PowerShell.Management\Move-Item -LiteralPath $encryptedBookmarksPath `
+                        -Destination $encryptedBookmarksBackupPath -Force
+                }
+
                 Microsoft.PowerShell.Utility\Write-Verbose "Writing bookmarks to Chrome at: $bookmarksFilePath"
-                GenXdev\Write-Bookmarks -BookmarksFilePath $bookmarksFilePath `
+                Write-Bookmarks -BookmarksFilePath $bookmarksFilePath `
                     -BookmarksToWrite $importedBookmarks
             }
         }

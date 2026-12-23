@@ -159,7 +159,13 @@ function Open-SourceFileInIde {
             HelpMessage = ('Use alternative settings stored in session for ' +
                 'preferences')
         )]
-        [switch]$SessionOnly
+        [switch]$SessionOnly,
+        #########################################################################
+        [Parameter(
+            Mandatory = $false,
+            HelpMessage = 'Skip PowerShell module development setup when ensuring VS Code.'
+        )]
+        [switch]$SkipPSModuleDev
         #########################################################################
     )
 

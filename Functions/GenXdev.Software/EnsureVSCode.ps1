@@ -57,7 +57,15 @@ function EnsureVSCode {
             Mandatory = $false,
             HelpMessage = ('Only auto consent during session')
         )]
-        [switch]$SessionOnly
+        [switch]$SessionOnly,
+        ###############################################################################
+        [Parameter(
+            Mandatory = $false,
+            HelpMessage = ('Skip PowerShell module development setup in the profile ' +
+                'folder and MCP token setup; still ensure Visual Studio Code is installed ' +
+                'and keyboard shortcuts are configured.')
+        )]
+        [switch]$SkipPSModuleDev
         ###############################################################################
     )
 
@@ -69,102 +77,169 @@ function EnsureVSCode {
             -FunctionName 'GenXdev\EnsureCopilotKeyboardShortCut'
         $null = GenXdev\EnsureCopilotKeyboardShortCut @ensureParams
 
-        # get the process that's hosting the current PowerShell session
-        [System.Diagnostics.Process] $hostProcess = `
-            GenXdev\Get-PowershellMainWindowProcess
+        # determine whether Visual Studio Code or VS Code Insiders is available
+        # through a standard installation path or its command line wrapper
+        function Test-VSCodeAvailable {
 
-        # determine default IDE path based on host process availability
-        $normalPath = Microsoft.PowerShell.Management\Join-Path `
-            $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'
-        $normalPath2 = Microsoft.PowerShell.Management\Join-Path `
-            $env:ProgramFiles 'Microsoft VS Code\Code.exe'
-        $previewPath = Microsoft.PowerShell.Management\Join-Path `
-            $env:LOCALAPPDATA `
-            'Programs\Microsoft VS Code Insiders\Code - Insiders.exe'
-        $previewPath2 = Microsoft.PowerShell.Management\Join-Path `
-            $env:ProgramFiles `
-            '\Microsoft VS Code Insiders\Code - Insiders.exe'
+            $installCandidates = @(
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'),
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:ProgramFiles 'Microsoft VS Code\Code.exe'),
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:LOCALAPPDATA `
+                    'Programs\Microsoft VS Code Insiders\Code - Insiders.exe'),
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:ProgramFiles `
+                    'Microsoft VS Code Insiders\Code - Insiders.exe')
+            )
 
-        $idePath = ((($null -eq $hostProcess) -or `
-                ($hostProcess -like '*Terminal*')) ? (
-                ([IO.File]::Exists($previewPath) ? $previewPath : (
-                    ([IO.File]::Exists($previewPath2) ? $previewPath2 : (
-                        ([IO.File]::Exists($normalPath) ? $normalPath : (
-                            ([IO.File]::Exists($normalPath2) ? $normalPath2 : 'code')))))))) : `
-                $hostProcess.Path)
+            foreach ($candidate in $installCandidates) {
 
-        # check if vscode executable is available in path
-        $vSCodeMissing = $idePath -eq 'code'
+                if ([IO.File]::Exists($candidate)) { return $true }
+            }
+
+            foreach ($commandName in @('code', 'code-insiders')) {
+
+                if (Microsoft.PowerShell.Core\Get-Command $commandName `
+                        -ErrorAction SilentlyContinue) { return $true }
+            }
+
+            return $false
+        }
+
+        # add installed VS Code command line wrappers to the user and process PATH
+        function Add-VSCodeBinToPath {
+
+            $binCandidates = @(
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:ProgramFiles 'Microsoft VS Code Insiders\bin'),
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:LOCALAPPDATA 'Programs\Microsoft VS Code Insiders\bin'),
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:ProgramFiles 'Microsoft VS Code\bin'),
+                (Microsoft.PowerShell.Management\Join-Path `
+                    $env:LOCALAPPDATA 'Programs\Microsoft VS Code\bin')
+            )
+
+            $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+            $userParts = @($userPath -split ';' |
+                Microsoft.PowerShell.Core\Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            $processPath = [Environment]::GetEnvironmentVariable('Path', 'Process')
+            $processParts = @($processPath -split ';' |
+                Microsoft.PowerShell.Core\Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            $userPathChanged = $false
+            $processPathChanged = $false
+
+            foreach ($binPath in $binCandidates) {
+
+                if (-not [IO.Directory]::Exists($binPath)) { continue }
+
+                $normalized = $binPath.TrimEnd('\')
+
+                if (-not ($userParts | Microsoft.PowerShell.Core\Where-Object { $_.TrimEnd('\') -ieq $normalized })) {
+
+                    $userParts += $normalized
+                    $userPathChanged = $true
+                }
+
+                if (-not ($processParts | Microsoft.PowerShell.Core\Where-Object { $_.TrimEnd('\') -ieq $normalized })) {
+
+                    $processParts = @($normalized) + $processParts
+                    $processPathChanged = $true
+                }
+            }
+
+            if ($userPathChanged) {
+
+                [Environment]::SetEnvironmentVariable(
+                    'Path', ($userParts -join ';'), 'User')
+            }
+
+            if ($processPathChanged) {
+
+                [Environment]::SetEnvironmentVariable(
+                    'Path', ($processParts -join ';'), 'Process')
+            }
+        }
+
+        # determine whether Visual Studio Code is actually installed; never infer
+        # it from the executable hosting the console session
+        $vSCodeMissing = -not (Test-VSCodeAvailable)
+
         Microsoft.PowerShell.Utility\Write-Verbose `
         ("VSCode installation check: $($vSCodeMissing ? 'Missing' : 'Found')")
     }
 
     process {
 
-        # ensure the MCP server authentication token is stored in the DPAPI
-        # protected file, which does not leak it into child process environments
-        try {
+        if (-not $SkipPSModuleDev) {
 
-            Microsoft.PowerShell.Utility\Write-Verbose "Checking MCP server authentication token..."
+            # ensure the MCP server authentication token is stored in the DPAPI
+            # protected file, which does not leak it into child process environments
+            try {
 
-            $protectedToken = GenXdev\Get-GenXdevMCPToken -ProtectedFileOnly
+                Microsoft.PowerShell.Utility\Write-Verbose "Checking MCP server authentication token..."
 
-            $tokenWasGenerated = $false
+                $protectedToken = GenXdev\Get-GenXdevMCPToken -ProtectedFileOnly
 
-            if ([string]::IsNullOrEmpty($protectedToken)) {
+                $tokenWasGenerated = $false
 
-                Microsoft.PowerShell.Utility\Write-Host `
-                    "Generating secure MCP server authentication token..." `
-                    -ForegroundColor Yellow
+                if ([string]::IsNullOrEmpty($protectedToken)) {
 
-                # generate and store the token without prompting
-                $protectedToken = GenXdev\New-GenXdevMCPToken `
-                    -SetProtectedFile `
-                    -Force
+                    Microsoft.PowerShell.Utility\Write-Host `
+                        "Generating secure MCP server authentication token..." `
+                        -ForegroundColor Yellow
 
-                $tokenWasGenerated = $true
+                    # generate and store the token without prompting
+                    $protectedToken = GenXdev\New-GenXdevMCPToken `
+                        -SetProtectedFile `
+                        -Force
 
-                Microsoft.PowerShell.Utility\Write-Host `
-                    "MCP server authentication token generated and protected." `
-                    -ForegroundColor Green
+                    $tokenWasGenerated = $true
+
+                    Microsoft.PowerShell.Utility\Write-Host `
+                        "MCP server authentication token generated and protected." `
+                        -ForegroundColor Green
+                }
+                else {
+
+                    Microsoft.PowerShell.Utility\Write-Verbose "MCP server authentication token already configured."
+                }
+
+                # a token still held in the environment variable leaks into every child
+                # process, so drop it now that the protected file carries the token
+                $environmentToken = [System.Environment]::GetEnvironmentVariable(
+                    'GENXDEV_MCP_TOKEN', 'User')
+
+                if (-not [string]::IsNullOrEmpty($environmentToken)) {
+
+                    [System.Environment]::SetEnvironmentVariable(
+                        'GENXDEV_MCP_TOKEN', $null, 'User')
+
+                    Microsoft.PowerShell.Management\Remove-Item -Path 'Env:\GENXDEV_MCP_TOKEN' `
+                        -ErrorAction SilentlyContinue
+
+                    Microsoft.PowerShell.Utility\Write-Verbose 'Removed the GENXDEV_MCP_TOKEN environment variable.'
+                }
+
+                # the token has to be pasted once into the VS Code prompt, so hand it over
+                if ($tokenWasGenerated) {
+
+                    Microsoft.PowerShell.Management\Set-Clipboard -Value $protectedToken
+
+                    Microsoft.PowerShell.Utility\Write-Host `
+                        ("The token is on your clipboard: paste it once when VS Code " +
+                        "asks for the GenXdev MCP server token, then restart VS Code.") `
+                        -ForegroundColor Yellow
+                }
             }
-            else {
+            catch {
 
-                Microsoft.PowerShell.Utility\Write-Verbose "MCP server authentication token already configured."
+                Microsoft.PowerShell.Utility\Write-Warning `
+                ("Failed to generate MCP server token: " +
+                    "$($_.Exception.Message)")
             }
-
-            # a token still held in the environment variable leaks into every child
-            # process, so drop it now that the protected file carries the token
-            $environmentToken = [System.Environment]::GetEnvironmentVariable(
-                'GENXDEV_MCP_TOKEN', 'User')
-
-            if (-not [string]::IsNullOrEmpty($environmentToken)) {
-
-                [System.Environment]::SetEnvironmentVariable(
-                    'GENXDEV_MCP_TOKEN', $null, 'User')
-
-                Microsoft.PowerShell.Management\Remove-Item -Path 'Env:\GENXDEV_MCP_TOKEN' `
-                    -ErrorAction SilentlyContinue
-
-                Microsoft.PowerShell.Utility\Write-Verbose 'Removed the GENXDEV_MCP_TOKEN environment variable.'
-            }
-
-            # the token has to be pasted once into the VS Code prompt, so hand it over
-            if ($tokenWasGenerated) {
-
-                Microsoft.PowerShell.Management\Set-Clipboard -Value $protectedToken
-
-                Microsoft.PowerShell.Utility\Write-Host `
-                    ("The token is on your clipboard: paste it once when VS Code " +
-                    "asks for the GenXdev MCP server token, then restart VS Code.") `
-                    -ForegroundColor Yellow
-            }
-        }
-        catch {
-
-            Microsoft.PowerShell.Utility\Write-Warning `
-            ("Failed to generate MCP server token: " +
-                "$($_.Exception.Message)")
         }
 
         if ($vSCodeMissing -or $Force) {
@@ -187,17 +262,12 @@ function EnsureVSCode {
                 GenXdev\Initialize-SearchPaths
 
                 # verify VSCode was installed successfully
-                $codeCmd = Microsoft.PowerShell.Core\Get-Command code `
-                    -ErrorAction SilentlyContinue
-                if (-not $codeCmd) {
+                if (-not (Test-VSCodeAvailable)) {
 
-                    $codeCmd = Microsoft.PowerShell.Core\Get-Command 'code - insiders' `
-                        -ErrorAction SilentlyContinue
-                    if (-not $codeCmd) {
-
-                        throw 'Visual Studio Code installation verification failed — code command not found after installation.'
-                    }
+                    throw 'Visual Studio Code installation verification failed — neither a VS Code executable nor the code/code-insiders command was found after installation.'
                 }
+
+                Add-VSCodeBinToPath
                 return;
             }
 
@@ -230,57 +300,55 @@ function EnsureVSCode {
             GenXdev\Initialize-SearchPaths
 
             # verify VSCode was installed successfully
-            $codeCmd = Microsoft.PowerShell.Core\Get-Command code `
-                -ErrorAction SilentlyContinue
-            if (-not $codeCmd) {
+            if (-not (Test-VSCodeAvailable)) {
 
-                $codeCmd = Microsoft.PowerShell.Core\Get-Command 'code - insiders' `
-                    -ErrorAction SilentlyContinue
-                if (-not $codeCmd) {
-
-                    throw 'Visual Studio Code installation verification failed — code command not found after installation.'
-                }
+                throw 'Visual Studio Code installation verification failed — neither a VS Code executable nor the code/code-insiders command was found after installation.'
             }
 
-            # copy asset files to workspace
-            $sourcePath = GenXdev\Expand-Path `
-                "$($MyInvocation.MyCommand.Module.ModuleBase)\Assets\"
+            if (-not $SkipPSModuleDev) {
 
-            $targetPath = GenXdev\Expand-Path `
-                "$($MyInvocation.MyCommand.Module.ModuleBase)\..\..\..\"
+                # copy asset files to workspace
+                $sourcePath = GenXdev\Expand-Path `
+                    "$($MyInvocation.MyCommand.Module.ModuleBase)\Assets\"
 
-            # process each asset file in source directory
-            GenXdev\Find-Item "$sourcePath\*" `
-                -RelativeBasePath $sourcePath |
-                Microsoft.PowerShell.Core\ForEach-Object {
+                $targetPath = GenXdev\Expand-Path `
+                    "$($MyInvocation.MyCommand.Module.ModuleBase)\..\..\..\"
 
-                    # build source and target file paths
-                    $sourceFile = GenXdev\Expand-Path `
-                        "$sourcePath\$PSItem"
+                # process each asset file in source directory
+                GenXdev\Find-Item "$sourcePath\*" `
+                    -RelativeBasePath $sourcePath |
+                    Microsoft.PowerShell.Core\ForEach-Object {
 
-                    $targetFile = GenXdev\Expand-Path `
-                    ("$targetPath\$PSItem".Replace('.asset.txt', '')) `
-                        -CreateDirectory
+                        # build source and target file paths
+                        $sourceFile = GenXdev\Expand-Path `
+                            "$sourcePath\$PSItem"
 
-                    # determine if file should be overwritten
-                    $doOverwrite = ($targetFile -like "\.vscode\tasks.json") -and `
-                    (Microsoft.PowerShell.Management\Test-Path `
-                            -LiteralPath $targetFile) -and `
-                    ([IO.File]::ReadAllText($targetFile) -like `
-                            "*-DebugFailedTests*")
+                        $targetFile = GenXdev\Expand-Path `
+                        ("$targetPath\$PSItem".Replace('.asset.txt', '')) `
+                            -CreateDirectory
 
-                    # skip if target file exists and overwrite is not needed
-                    if ([IO.File]::Exists($targetFile) -and (-not $doOverwrite)) {
+                        # determine if file should be overwritten
+                        $doOverwrite = ($targetFile -like "\.vscode\tasks.json") -and `
+                        (Microsoft.PowerShell.Management\Test-Path `
+                                -LiteralPath $targetFile) -and `
+                        ([IO.File]::ReadAllText($targetFile) -like `
+                                "*-DebugFailedTests*")
 
-                        return
+                        # skip if target file exists and overwrite is not needed
+                        if ([IO.File]::Exists($targetFile) -and (-not $doOverwrite)) {
+
+                            return
+                        }
+
+                        # copy asset file to target location
+                        Microsoft.PowerShell.Management\Copy-Item `
+                            -LiteralPath $sourceFile `
+                            -Destination $targetFile
                     }
-
-                    # copy asset file to target location
-                    Microsoft.PowerShell.Management\Copy-Item `
-                        -LiteralPath $sourceFile `
-                        -Destination $targetFile
-                }
+            }
         }
+
+        Add-VSCodeBinToPath
     }
 
     end {

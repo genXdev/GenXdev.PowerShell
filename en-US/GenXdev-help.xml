@@ -24362,6 +24362,19 @@ configures specific extension settings.</maml:para>
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>SkipPSModuleDev</maml:name>
+          <maml:description>
+            <maml:para>('Skip PowerShell module development setup in the profile ' +
+                'folder and MCP token setup; still ensure Visual Studio Code is installed ' +
+                'and keyboard shortcuts are configured.')</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
@@ -24407,6 +24420,20 @@ configures specific extension settings.</maml:para>
         <maml:name>SessionOnly</maml:name>
         <maml:description>
           <maml:para>('Only auto consent during session')</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>SkipPSModuleDev</maml:name>
+        <maml:description>
+          <maml:para>('Skip PowerShell module development setup in the profile ' +
+                'folder and MCP token setup; still ensure Visual Studio Code is installed ' +
+                'and keyboard shortcuts are configured.')</maml:para>
         </maml:description>
         <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
         <dev:type>
@@ -30837,9 +30864,9 @@ displaying images. Features include:
           <maml:description>
             <maml:para>Array of image objects with path, keywords and description</maml:para>
           </maml:description>
-          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.43.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
           <dev:type>
-            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.43.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
@@ -31026,9 +31053,9 @@ displaying images. Features include:
         <maml:description>
           <maml:para>Array of image objects with path, keywords and description</maml:para>
         </maml:description>
-        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.43.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.43.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
@@ -31217,10 +31244,10 @@ displaying images. Features include:
     <command:inputTypes>
       <command:inputType>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.43.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.43.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
+          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
         </maml:description>
       </command:inputType>
     </command:inputTypes>
@@ -49917,7 +49944,12 @@ Imports a collection of bookmarks into Google Chrome.</dev:code>
       </maml:description>
     </command:details>
     <maml:description>
-      <maml:para>This function scans a directory for GenXdev bookmarklet files with the</maml:para>
+      <maml:para>This function reads GenXdev bookmarklets from either a .json file or a
+directory containing bookmarklet files with the .bookmarklet.txt extension
+and imports them into the specified web browser as bookmarks. The
+bookmarklets are placed in browser-specific folders and can be used as
+interactive tools in web pages. The function supports Edge, Chrome, and
+Firefox browsers and provides a preview mode for safety.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -49925,14 +49957,14 @@ Imports a collection of bookmarks into Google Chrome.</dev:code>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="0" aliases="none">
           <maml:name>SnippetsPath</maml:name>
           <maml:description>
-            <maml:para>Path to directory containing bookmarklet snippet files</maml:para>
+            <maml:para>Path to a bookmarklet JSON file or a directory with bookmarklet snippet files</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
             <maml:name>String</maml:name>
             <maml:uri />
           </dev:type>
-          <dev:defaultValue>"$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets"</dev:defaultValue>
+          <dev:defaultValue>"$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets.json"</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="none">
           <maml:name>TargetFolder</maml:name>
@@ -49985,14 +50017,14 @@ Imports a collection of bookmarks into Google Chrome.</dev:code>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="0" aliases="none">
         <maml:name>SnippetsPath</maml:name>
         <maml:description>
-          <maml:para>Path to directory containing bookmarklet snippet files</maml:para>
+          <maml:para>Path to a bookmarklet JSON file or a directory with bookmarklet snippet files</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
           <maml:name>String</maml:name>
           <maml:uri />
         </dev:type>
-        <dev:defaultValue>"$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets"</dev:defaultValue>
+        <dev:defaultValue>"$($MyInvocation.MyCommand.Module.ModuleBase)\Bookmarklets.json"</dev:defaultValue>
       </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="none">
         <maml:name>TargetFolder</maml:name>
@@ -103217,6 +103249,17 @@ applications, or user selection.</maml:para>
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>SkipPSModuleDev</maml:name>
+          <maml:description>
+            <maml:para>Skip PowerShell module development setup when ensuring VS Code.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="vs">
           <maml:name>VisualStudio</maml:name>
           <maml:description>
@@ -103357,6 +103400,18 @@ applications, or user selection.</maml:para>
         <maml:description>
           <maml:para>('Use alternative settings stored in session for ' +
                 'preferences')</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>SkipPSModuleDev</maml:name>
+        <maml:description>
+          <maml:para>Skip PowerShell module development setup when ensuring VS Code.</maml:para>
         </maml:description>
         <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
         <dev:type>
@@ -160499,6 +160554,17 @@ opening multiple files from terminal searches.</maml:para>
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>SkipPSModuleDev</maml:name>
+          <maml:description>
+            <maml:para>Skip PowerShell module development setup when ensuring VS Code.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
@@ -160556,6 +160622,18 @@ opening multiple files from terminal searches.</maml:para>
         <maml:description>
           <maml:para>('Use alternative settings stored in session for ' +
                 'preferences')</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>SkipPSModuleDev</maml:name>
+        <maml:description>
+          <maml:para>Skip PowerShell module development setup when ensuring VS Code.</maml:para>
         </maml:description>
         <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
         <dev:type>

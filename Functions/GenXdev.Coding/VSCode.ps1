@@ -76,7 +76,13 @@ function VSCode {
             HelpMessage = ('Use alternative settings stored in session for ' +
                 'preferences')
         )]
-        [switch]$SessionOnly
+        [switch]$SessionOnly,
+        ###############################################################################
+        [Parameter(
+            Mandatory = $false,
+            HelpMessage = 'Skip PowerShell module development setup when ensuring VS Code.'
+        )]
+        [switch]$SkipPSModuleDev
     )
 
     begin {
@@ -113,7 +119,8 @@ function VSCode {
                     $VSCodeInvoked = $true
                     GenXdev\Open-SourceFileInIde `
                         -Path $PSRootPath `
-                        -Code
+                        -Code `
+                        -SkipPSModuleDev:$SkipPSModuleDev
                 }
 
                 # open file in vscode with or without copilot activation
@@ -123,10 +130,14 @@ function VSCode {
                     $null = GenXdev\Open-SourceFileInIde `
                         -Path $path `
                         -Code `
+                        -SkipPSModuleDev:$SkipPSModuleDev `
                         -KeysToSend @('^+%{F12}')
                 }
                 else {
-                    $null = GenXdev\Open-SourceFileInIde -Path $path -Code
+                    $null = GenXdev\Open-SourceFileInIde `
+                        -Path $path `
+                        -Code `
+                        -SkipPSModuleDev:$SkipPSModuleDev
                 }
             }
             catch {

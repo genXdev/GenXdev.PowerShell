@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Helpers
 # Original cmdlet filename  : TextToSpeechSettings.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.43.0
+# Version                   : 3.44.0
 ###############################################################################
 
 Pester\Describe 'TextToSpeechSettings' {

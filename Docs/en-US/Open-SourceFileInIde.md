@@ -19,7 +19,7 @@ applications, or user selection.
 
 
 ```powershell
-Open-SourceFileInIde -Path <String> [[-LineNo] <Int32>] [[-KeysToSend] <String[]>] [-AutoConsent] [-AutoConsentAllPackages] [-Code] [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [-SessionOnly] [-VisualStudio] [<CommonParameters>]
+Open-SourceFileInIde -Path <String> [[-LineNo] <Int32>] [[-KeysToSend] <String[]>] [-AutoConsent] [-AutoConsentAllPackages] [-Code] [-SendKeyDelayMilliSeconds <Int32>] [-SendKeyEscape] [-SendKeyHoldKeyboardFocus] [-SendKeyUseShiftEnter] [-SessionOnly] [-SkipPSModuleDev] [-VisualStudio] [<CommonParameters>]
 ```
 
 ## Parameters
@@ -38,6 +38,7 @@ Open-SourceFileInIde -Path <String> [[-LineNo] <Int32>] [[-KeysToSend] <String[]
 | `-AutoConsent` | SwitchParameter | ☐ | Automatically consent to this installation<br>type and set persistent flag.. |
 | `-AutoConsentAllPackages` | SwitchParameter | ☐ | Automatically consent to third-party software<br>installations. Useful for unattended or CI/CD<br>scenarios. |
 | `-SessionOnly` | SwitchParameter | ☐ | Use alternative settings stored in session<br>for  preferences |
+| `-SkipPSModuleDev` | SwitchParameter | ☐ | Skip PowerShell module development setup when<br>ensuring VS Code. |
 
 ## Examples
 
@@ -223,6 +224,21 @@ editcode "C:\Projects\MyScript.ps1" 25
 ### `-SessionOnly`
 
 > Use alternative settings stored in session for  preferences
+
+| Property | Value |
+|:---|:---|
+| **Required?** | No |
+| **Position?** | Named |
+| **Default value** | *(none)* |
+| **Accept pipeline input?** | False |
+| **Aliases** | *(none)* |
+| **Accept wildcard characters?** | No |
+
+<hr/>
+
+### `-SkipPSModuleDev`
+
+> Skip PowerShell module development setup when ensuring VS Code.
 
 | Property | Value |
 |:---|:---|

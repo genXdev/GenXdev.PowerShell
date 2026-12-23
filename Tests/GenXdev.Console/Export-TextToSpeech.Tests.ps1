@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Console
 # Original cmdlet filename  : Export-TextToSpeech.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.43.0
+# Version                   : 3.44.0
 ###############################################################################
 
 Pester\Describe 'Export-TextToSpeech' {

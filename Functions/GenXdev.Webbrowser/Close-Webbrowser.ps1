@@ -174,45 +174,49 @@ function Close-Webbrowser {
                         Microsoft.PowerShell.Utility\Write-Verbose "Skipping background process $($currentProcess.Id)"
                         return
                     }
-                    elseif ($currentProcess.MainWindowHandle -ne 0) {
+
+                    if ($currentProcess.MainWindowHandle -ne 0) {
 
                         # attempt graceful window close for processes with UI
-                        [GenXdev.Helpers.WindowObj]::GetMainWindow($currentProcess) |
-                            Microsoft.PowerShell.Core\ForEach-Object {
+                        $mainWindow = [GenXdev.Helpers.WindowObj]::GetMainWindow($currentProcess) |
+                            Microsoft.PowerShell.Utility\Select-Object -First 1
 
-                                $startTime = [DateTime]::UtcNow
-                                $window = $_
+                        if ($null -ne $mainWindow) {
 
-                                # try graceful close
-                                $null = $window.Close()
+                            $startTime = [DateTime]::UtcNow
 
-                                # wait up to 4 seconds for process to exit
-                                while (!$currentProcess.HasExited -and
-                            ([datetime]::UtcNow - $startTime -lt
-                                    [System.TimeSpan]::FromSeconds(4))) {
+                            # try graceful close
+                            $null = $mainWindow.Close()
 
-                                    Microsoft.PowerShell.Utility\Start-Sleep -Milliseconds 20
-                                }
+                            # wait up to 4 seconds for process to exit
+                            while (!$currentProcess.HasExited -and
+                        ([datetime]::UtcNow - $startTime -lt
+                                [System.TimeSpan]::FromSeconds(4))) {
 
-                                if ($currentProcess.HasExited) {
-                                    Microsoft.PowerShell.Utility\Set-Variable -Scope Global `
-                                        -Name "_LastClose$($Browser.Name)" `
-                                        -Value ([DateTime]::UtcNow.AddSeconds(-1))
-                                    return
-                                }
+                                Microsoft.PowerShell.Utility\Start-Sleep -Milliseconds 20
+                            }
+
+                            if ($currentProcess.HasExited) {
+                                Microsoft.PowerShell.Utility\Set-Variable -Scope Global `
+                                    -Name "_LastClose$($Browser.Name)" `
+                                    -Value ([DateTime]::UtcNow.AddSeconds(-1))
+                                return
                             }
                         }
+                    }
 
-                        # force terminate if process still running
-                        try {
-                            $null = $currentProcess.Kill()
-                            Microsoft.PowerShell.Utility\Set-Variable -Scope Global -Name "_LastClose$($Browser.Name)" `
-                                -Value ([DateTime]::UtcNow)
-                        }
-                        catch {
+                    # force terminate the process and any background subprocesses
+                    try {
+                        $null = $currentProcess.Kill()
+                        Microsoft.PowerShell.Utility\Set-Variable -Scope Global -Name "_LastClose$($Browser.Name)" `
+                            -Value ([DateTime]::UtcNow)
+                    }
+                    catch {
+                        if (-not $currentProcess.HasExited) {
                             Microsoft.PowerShell.Utility\Write-Warning "Failed to kill $($Browser.Name) process: $_"
                         }
                     }
+                }
         }
 
         # shared helper: close Playwright browsers matching the given keys
