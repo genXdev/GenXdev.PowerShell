@@ -477,7 +477,9 @@ function Set-WindowPosition {
                 $SideBySide = $true
                 $Monitor = $powerShellWindow.GetCurrentMonitor() + 1
                 $SetForeground = $true
-                $RestoreFocus = $true
+                if (-not $PSBoundParameters.ContainsKey('RestoreFocus')) {
+                    $RestoreFocus = $true
+                }
                 $SetRestored = $true
                 $Maximize = $false
                 $FullScreen = $false
@@ -915,7 +917,9 @@ function Set-WindowPosition {
                     if ($null -ne $KeysToSend -and $KeysToSend.Count -eq 1 -and $KeysToSend[0] -in @('f', '{F11}')) {
                         $KeysToSend = @()
                     }
-                    $RestoreFocus = $true
+                    if (-not $PSBoundParameters.ContainsKey('RestoreFocus')) {
+                        $RestoreFocus = $true
+                    }
 
                     # split horizontally or vertically based on screen orientation
                     if ($PowershellScreen.WorkingArea.Width -gt $PowershellScreen.WorkingArea.Height) {
@@ -923,7 +927,7 @@ function Set-WindowPosition {
                             'tall, splitting horizontally (Left). Screen dimensions: ' +
                             "$($PowershellScreen.WorkingArea.Width)x" +
                             "$($PowershellScreen.WorkingArea.Height)")
-                        GenXdev\Set-WindowPosition -Left -Monitor $powershellMonitorIndex
+                        GenXdev\Set-WindowPosition -WindowHelper $powerShellWindow -Left -Monitor $powershellMonitorIndex -SetRestored
                         $FullScreen = $false
                         $Right = $true
                         Microsoft.PowerShell.Utility\Write-Verbose ('PowerShell moved to ' + 'left, target window will be positioned on right')
@@ -933,7 +937,7 @@ function Set-WindowPosition {
                             'wide, splitting vertically (Bottom). Screen dimensions: ' +
                             "$($PowershellScreen.WorkingArea.Width)x" +
                             "$($PowershellScreen.WorkingArea.Height)")
-                        GenXdev\Set-WindowPosition -Bottom -Monitor $powershellMonitorIndex
+                        GenXdev\Set-WindowPosition -WindowHelper $powerShellWindow -Bottom -Monitor $powershellMonitorIndex -SetRestored
                         $FullScreen = $false
                         $Top = $true
                         Microsoft.PowerShell.Utility\Write-Verbose ('PowerShell moved to ' + 'bottom, target window will be positioned at top')

@@ -353,12 +353,14 @@ function Open-WebbrowserSideBySide {
 
     process {
 
-        GenXdev\Set-WindowPosition -Left -Monitor 0
+        GenXdev\Set-WindowPosition -Left -Monitor 0 -SetRestored
 
         $NewWindow = $true
         $Monitor = 0
         $SideBySide = $true;
-        $RestoreFocus = $true
+        if (-not $PSBoundParameters.ContainsKey('RestoreFocus')) {
+            $RestoreFocus = $true
+        }
 
         $params = GenXdev\Copy-IdenticalParamValues `
             -BoundParameters $PSBoundParameters `

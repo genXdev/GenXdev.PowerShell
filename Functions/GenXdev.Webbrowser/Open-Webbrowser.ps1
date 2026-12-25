@@ -860,8 +860,10 @@ function Open-Webbrowser {
             $wpparams.SideBySide = $true
             $Monitor = $powerShellWindow.GetCurrentMonitor() + 1
             $wpparams.Monitor = $Monitor
-            $RestoreFocus = $true
-            $wpparams.RestoreFocus = $true
+            if (-not $PSBoundParameters.ContainsKey('RestoreFocus')) {
+                $RestoreFocus = $true
+            }
+            $wpparams.RestoreFocus = [bool]$RestoreFocus
             $Maximize = $false
             $wpparams.Maximize = $false
             $FullScreen = $false
