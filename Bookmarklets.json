@@ -60,10 +60,6 @@
     "URL": "javascript:void(document.oncontextmenu=null)"
   },
   {
-    "Name": "ev",
-    "URL": "https://grok.com/c/8e5b1e54-f6c8-4662-821f-f627ca6cdf53"
-  },
-  {
     "Name": "Find_references",
     "URL": "javascript:(function(){document.location.href='http://www.google.com/search?q=link%3A%27+document.location.href})()"
   },

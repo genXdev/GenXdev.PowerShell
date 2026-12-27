@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Windows
 # Original cmdlet filename  : Start-ProcessElevated.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.44.0
+# Version                   : 3.46.0
 ###############################################################################
 
 Pester\BeforeAll {

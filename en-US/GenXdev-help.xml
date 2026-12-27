@@ -26471,7 +26471,7 @@ Set-TextToSpeechApiKey. Use Get-TextToSpeechVoice to find a voice model id.</mam
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>Model</maml:name>
           <maml:description>
-            <maml:para>Fish Audio TTS model, e.g. s2.1-pro-free</maml:para>
+            <maml:para>Fish Audio TTS model, e.g. s3-pro-free</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -26604,7 +26604,7 @@ Set-TextToSpeechApiKey. Use Get-TextToSpeechVoice to find a voice model id.</mam
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>Model</maml:name>
         <maml:description>
-          <maml:para>Fish Audio TTS model, e.g. s2.1-pro-free</maml:para>
+          <maml:para>Fish Audio TTS model, e.g. s3-pro-free</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -30864,9 +30864,9 @@ displaying images. Features include:
           <maml:description>
             <maml:para>Array of image objects with path, keywords and description</maml:para>
           </maml:description>
-          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
           <dev:type>
-            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
@@ -31053,9 +31053,9 @@ displaying images. Features include:
         <maml:description>
           <maml:para>Array of image objects with path, keywords and description</maml:para>
         </maml:description>
-        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
@@ -31244,10 +31244,10 @@ displaying images. Features include:
     <command:inputTypes>
       <command:inputType>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.44.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
+          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
         </maml:description>
       </command:inputType>
     </command:inputTypes>
@@ -154731,7 +154731,7 @@ Clear-TextToSpeechCache.</maml:para>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>Model</maml:name>
           <maml:description>
-            <maml:para>Fish Audio TTS model, e.g. s2.1-pro-free</maml:para>
+            <maml:para>Fish Audio TTS model, e.g. s3-pro-free</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -154876,7 +154876,7 @@ Clear-TextToSpeechCache.</maml:para>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>Model</maml:name>
         <maml:description>
-          <maml:para>Fish Audio TTS model, e.g. s2.1-pro-free</maml:para>
+          <maml:para>Fish Audio TTS model, e.g. s3-pro-free</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>

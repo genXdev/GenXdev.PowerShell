@@ -29,7 +29,7 @@ Export-TextToSpeech -Lines <String[]> -Path <String> [-ApiKey <String>] [-Force]
 | `-Lines` | String[] | ✅ | Text to synthesize |
 | `-Path` | String | ✅ | Output file path (.mp3 or .wav) |
 | `-VoiceId` | String | ☐ | Fish Audio voice model id |
-| `-Model` | String | ☐ | Fish Audio TTS model, e.g. s2.1-pro-free |
+| `-Model` | String | ☐ | Fish Audio TTS model, e.g. s3-pro-free |
 | `-Rate` | String | ☐ | Speech rate, e.g. "+0%", "-20%", "+50% |
 | `-Volume` | String | ☐ | Volume level, e.g. "+0%", "-25%", "+100% |
 | `-ApiKey` | String | ☐ | Fish Audio API key |
@@ -110,7 +110,7 @@ Overwrites an existing file and returns it.
 
 ### `-Model <String>`
 
-> Fish Audio TTS model, e.g. s2.1-pro-free
+> Fish Audio TTS model, e.g. s3-pro-free
 
 | Property | Value |
 |:---|:---|

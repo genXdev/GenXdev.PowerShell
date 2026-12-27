@@ -34,7 +34,7 @@ Start-TextToSpeech -Lines <String[]> [[-VoiceId] <String>] [-ApiKey <String>] [-
 |:---|:---|:---:|:---|
 | `-Lines` | String[] | ✅ | Text to be spoken |
 | `-VoiceId` | String | ☐ | Fish Audio voice model id |
-| `-Model` | String | ☐ | Fish Audio TTS model, e.g. s2.1-pro-free |
+| `-Model` | String | ☐ | Fish Audio TTS model, e.g. s3-pro-free |
 | `-Rate` | String | ☐ | Speech rate, e.g. "+0%", "-20%", "+50% |
 | `-Volume` | String | ☐ | Volume level, e.g. "+0%", "-25%", "+100% |
 | `-AudioDevice` | String | ☐ | Audio output device name or wildcard pattern |
@@ -108,7 +108,7 @@ say "Alert!" -Force
 
 ### `-Model <String>`
 
-> Fish Audio TTS model, e.g. s2.1-pro-free
+> Fish Audio TTS model, e.g. s3-pro-free
 
 | Property | Value |
 |:---|:---|

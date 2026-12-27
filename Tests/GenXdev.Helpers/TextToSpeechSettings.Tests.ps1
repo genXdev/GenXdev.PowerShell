@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Helpers
 # Original cmdlet filename  : TextToSpeechSettings.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.44.0
+# Version                   : 3.46.0
 ###############################################################################
 
 Pester\Describe 'TextToSpeechSettings' {
@@ -131,8 +131,26 @@ Pester\Describe 'TextToSpeechSettings' {
     Pester\It 'builds cache keys from all audio-affecting inputs' {
 
         [GenXdev.Helpers.TextToSpeechAudioCache]::BuildKey(
-            's2.1-pro-free', 'voice-1', [single]1.5, [single]0,
+            's3-pro-free', 'voice-1', [single]1.5, [single]0,
             'wav', 'hello') |
-            Pester\Should -Be 'v3|s2.1-pro-free|voice-1|1.5|0|wav|hello'
+            Pester\Should -Be 'v3|s3-pro-free|voice-1|1.5|0|wav|hello'
+    }
+
+    Pester\It 'defaults to the s3-pro-free model' {
+
+        [GenXdev.Helpers.TextToSpeechSettings]::DefaultModel |
+            Pester\Should -Be 's3-pro-free'
+    }
+
+    Pester\It 'identifies free models that disallow custom prosody' {
+
+        [GenXdev.Helpers.TextToSpeechSettings]::IsFreeModel('s3-pro-free') |
+            Pester\Should -BeTrue
+        [GenXdev.Helpers.TextToSpeechSettings]::IsFreeModel('s2.1-pro-free') |
+            Pester\Should -BeTrue
+        [GenXdev.Helpers.TextToSpeechSettings]::IsFreeModel('s3-pro') |
+            Pester\Should -BeFalse
+        [GenXdev.Helpers.TextToSpeechSettings]::IsFreeModel('s2.1-pro') |
+            Pester\Should -BeFalse
     }
 }

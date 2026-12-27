@@ -329,8 +329,9 @@ namespace GenXdev.Helpers
                         model, useCache, device, wait: false, token);
                 }
                 catch (OperationCanceledException) { }
-                catch (Exception)
+                catch (Exception exception)
                 {
+                    ReportSynthesisError(exception);
                 }
                 finally
                 {
@@ -479,7 +480,10 @@ namespace GenXdev.Helpers
                             }
                         }
                         catch (OperationCanceledException) { }
-                        catch { }
+                        catch (Exception exception)
+                        {
+                            ReportSynthesisError(exception);
+                        }
                         finally
                         {
                             lock (_gate)
@@ -732,6 +736,21 @@ namespace GenXdev.Helpers
             return old;
         }
 
+        /// <summary>
+        /// Reports a background synthesis error to standard error.
+        /// </summary>
+        private static void ReportSynthesisError(Exception exception)
+        {
+            try
+            {
+                System.Console.Error.WriteLine(
+                    "Speech synthesis failed: " + exception.Message);
+            }
+            catch
+            {
+            }
+        }
+
         // -- internals ------------------------------------------------------
 
         private void SpeakInternal(string text, bool wait)
@@ -835,9 +854,20 @@ namespace GenXdev.Helpers
 
             var speed = TextToSpeechSettings.ToSpeed(rate) ?? 1f;
             var volumeDb = TextToSpeechSettings.ResolveVolumeDb(volume);
+            var isFreeModel = TextToSpeechSettings.IsFreeModel(modelId);
+
+            if (isFreeModel && (speed != 1f || !string.IsNullOrWhiteSpace(volume)))
+                throw new ArgumentException(
+                    "Fish Audio model '" + modelId + "' only supports the " +
+                    "default rate and volume. Use 's3-pro' or 's2.1-pro' " +
+                    "for custom -Rate or -Volume settings.");
+
+            float? effectiveSpeed = isFreeModel ? null : speed;
+            float? effectiveVolumeDb = isFreeModel ? null : volumeDb;
 
             var cacheKey = TextToSpeechAudioCache.BuildKey(
-                modelId, referenceId, speed, volumeDb, audioFormat, text);
+                modelId, referenceId, effectiveSpeed, effectiveVolumeDb,
+                audioFormat, text);
 
             if (useCache && TextToSpeechAudioCache.TryGet(
                 cacheKey, audioFormat, out var cached))
@@ -848,10 +878,14 @@ namespace GenXdev.Helpers
             var options = new TextToSpeechOptions
             {
                 ModelId = modelId,
-                AudioFormat = audioFormat,
-                Speed = speed,
-                Volume = volumeDb
+                AudioFormat = audioFormat
             };
+
+            if (!isFreeModel)
+            {
+                options.Speed = speed;
+                options.Volume = volumeDb;
+            }
 
             if (referenceId != null)
                 options.VoiceId = referenceId;

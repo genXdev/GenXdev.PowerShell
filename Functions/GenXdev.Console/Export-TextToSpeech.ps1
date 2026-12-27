@@ -39,8 +39,8 @@ When omitted, the stored default voice is used, or the Fish Audio default
 voice when no default is stored.
 
 .PARAMETER Model
-The Fish Audio TTS model to use, e.g. 's2.1-pro-free' (the default) or
-'s2.1-pro'.
+The Fish Audio TTS model to use, e.g. 's3-pro-free' (the default) or
+'s3-pro'.
 
 .PARAMETER Rate
 The speech rate as a relative percentage (e.g. "+0%", "-20%", "+50%").
@@ -115,7 +115,7 @@ function Export-TextToSpeech {
         ########################################################################
         [Parameter(
             Mandatory = $false,
-            HelpMessage = 'Fish Audio TTS model, e.g. s2.1-pro-free'
+            HelpMessage = 'Fish Audio TTS model, e.g. s3-pro-free'
         )]
         [string] $Model,
         ########################################################################

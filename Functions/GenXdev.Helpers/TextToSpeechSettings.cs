@@ -10,7 +10,18 @@ namespace GenXdev.Helpers
     /// </summary>
     public static class TextToSpeechSettings
     {
-        public const string DefaultModel = "s2.1-pro-free";
+        public const string DefaultModel = "s3-pro-free";
+
+        /// <summary>
+        /// Fish Audio free-tier models, which accept only the default
+        /// speed (1.0) and volume (0 dB).
+        /// </summary>
+        private static readonly HashSet<string> FreeModelIds = new(
+            StringComparer.OrdinalIgnoreCase)
+        {
+            "s2.1-pro-free",
+            "s3-pro-free"
+        };
 
         /// <summary>
         /// Fish Audio's natural output peaks around -10 dBFS. This gain
@@ -68,6 +79,15 @@ namespace GenXdev.Helpers
                 apiKey,
                 SharedHttpClient,
                 disposeHttpClient: false);
+        }
+
+        /// <summary>
+        /// Returns true when the model is a Fish Audio free-tier model.
+        /// </summary>
+        public static bool IsFreeModel(string modelId)
+        {
+            return !string.IsNullOrWhiteSpace(modelId) &&
+                FreeModelIds.Contains(modelId.Trim());
         }
 
         /// <summary>
