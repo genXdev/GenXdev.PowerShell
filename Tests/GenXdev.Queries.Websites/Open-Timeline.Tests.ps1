@@ -56,12 +56,12 @@ Pester\Describe 'Open-Timeline URL construction' {
             Pester\Should -Be 'https://timeline.genxdev.net/'
     }
 
-    Pester\It 'omits the payload for an empty typed configuration' {
+    Pester\It 'encodes an empty typed configuration as an explicit defaults payload' {
 
         $config = [GenXdev.TimelineConfig]::new()
 
         GenXdev\Open-Timeline -Config $config -ReturnOnlyURL |
-            Pester\Should -Be 'https://timeline.genxdev.net/'
+            Pester\Should -Be 'https://timeline.genxdev.net/?c=e30'
     }
 
     Pester\It 'encodes a legacy appearance value as a compact payload' {
@@ -97,8 +97,8 @@ Pester\Describe 'Open-Timeline URL construction' {
             'https://example.com/two.jpg'
         )
         $config.BackgroundRotationSeconds = 60
-        $config.RowWeights = [System.Collections.Generic.Dictionary[string,double]]::new()
-        $config.RowWeights['year'] = 2
+        $config.BackgroundFit = [GenXdev.TimelineBackgroundFit]::Contain
+        $config.FocusedNodeCornerRadius = 5
 
         $url = GenXdev\Open-Timeline -Config $config -ReturnOnlyURL
 
@@ -109,7 +109,32 @@ Pester\Describe 'Open-Timeline URL construction' {
         ($decoded.bg -join ',') | Pester\Should -Be (
             'https://example.com/one.jpg,https://example.com/two.jpg')
         [int]$decoded.rot | Pester\Should -Be 60
-        [double]$decoded.rw.year | Pester\Should -Be 2
+        $decoded.bgf | Pester\Should -Be 'Contain'
+        [int]$decoded.fncr | Pester\Should -Be 5
+    }
+
+    Pester\It 'encodes a profile name from a typed configuration' {
+
+        $config = [GenXdev.TimelineConfig]::new()
+        $config.FocusedNodeForeground = 'yellow'
+
+        $url = GenXdev\Open-Timeline -Config $config -Profile 'Newyear' `
+            -ReturnOnlyURL
+
+        Get-TimelineQueryParameter -Url $url -Name 'p' |
+            Pester\Should -Be 'Newyear'
+
+        $decoded = ConvertFrom-TimelinePayload -Payload (
+            Get-TimelineQueryParameter -Url $url -Name 'c')
+
+        $decoded.ffg | Pester\Should -Be 'yellow'
+    }
+
+    Pester\It 'rejects a profile name without a configuration' {
+
+        {
+            GenXdev\Open-Timeline -ProfileName 'Newyear' -ReturnOnlyURL
+        } | Pester\Should -Throw -ExpectedMessage '*requires -Config*'
     }
 
     Pester\It 'appends the selected language' {

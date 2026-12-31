@@ -2,7 +2,7 @@
 # Part of PowerShell module : GenXdev.Webbrowser
 # Original cmdlet filename  : Get-Webbrowser.Tests.ps1
 # Original author           : René Vaessen / GenXdev
-# Version                   : 3.46.0
+# Version                   : 3.47.0
 ###############################################################################
 
 Pester\BeforeAll {

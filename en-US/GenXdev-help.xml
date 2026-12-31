@@ -30864,9 +30864,9 @@ displaying images. Features include:
           <maml:description>
             <maml:para>Array of image objects with path, keywords and description</maml:para>
           </maml:description>
-          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+          <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.47.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
           <dev:type>
-            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+            <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.47.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
@@ -31053,9 +31053,9 @@ displaying images. Features include:
         <maml:description>
           <maml:para>Array of image objects with path, keywords and description</maml:para>
         </maml:description>
-        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
+        <command:parameterValue required="true" variableLength="false">System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.47.0.0, Culture=neutral, PublicKeyToken=null]]</command:parameterValue>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[ImageSearchResult, GenXdev, Version=3.47.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
@@ -31244,10 +31244,10 @@ displaying images. Features include:
     <command:inputTypes>
       <command:inputType>
         <dev:type>
-          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
+          <maml:name>System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.47.0.0, Culture=neutral, PublicKeyToken=null]]</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.46.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
+          <maml:para>Accepts System.Collections.Generic.IEnumerable`1[[GenXdev.Helpers.ImageSearchResult, GenXdev, Version=3.47.0.0, Culture=neutral, PublicKeyToken=null]] objects via pipeline.</maml:para>
         </maml:description>
       </command:inputType>
     </command:inputTypes>
@@ -105276,6 +105276,18 @@ legacy appearance parameters for the classic color and border options.</maml:par
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="Profile, pn">
+          <maml:name>ProfileName</maml:name>
+          <maml:description>
+            <maml:para>Browser-local profile name carried in the link; requires -Config or a legacy appearance parameter</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>$null</dev:defaultValue>
+        </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="rf, bg">
           <maml:name>RestoreFocus</maml:name>
           <maml:description>
@@ -105877,6 +105889,18 @@ legacy appearance parameters for the classic color and border options.</maml:par
             <maml:uri />
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="Profile, pn">
+          <maml:name>ProfileName</maml:name>
+          <maml:description>
+            <maml:para>Browser-local profile name carried in the link; requires -Config or a legacy appearance parameter</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>$null</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="rf, bg">
           <maml:name>RestoreFocus</maml:name>
@@ -106528,6 +106552,18 @@ legacy appearance parameters for the classic color and border options.</maml:par
           <maml:uri />
         </dev:type>
         <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="Profile, pn">
+        <maml:name>ProfileName</maml:name>
+        <maml:description>
+          <maml:para>Browser-local profile name carried in the link; requires -Config or a legacy appearance parameter</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>$null</dev:defaultValue>
       </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="rf, bg">
         <maml:name>RestoreFocus</maml:name>

@@ -162,6 +162,10 @@ Complete timeline configuration as a GenXdev.TimelineConfig object. Covers
 backgrounds, colors, fonts, labels, layout and time. Mutually exclusive with
 the legacy appearance parameters above.
 
+.PARAMETER ProfileName
+Browser-local profile name carried in the link as the p query parameter.
+Requires -Config or a legacy appearance parameter.
+
 .PARAMETER FullScreen
 Opens in fullscreen mode
 
@@ -551,6 +555,13 @@ function Open-Timeline {
         ###############################################################################
         [parameter(
             Mandatory = $false,
+            HelpMessage = 'Browser-local profile name carried in the link; requires -Config or a legacy appearance parameter'
+        )]
+        [Alias('Profile', 'pn')]
+        [string] $ProfileName = $null,
+        ###############################################################################
+        [parameter(
+            Mandatory = $false,
             ParameterSetName = 'Config',
             HelpMessage = 'Complete timeline configuration as a GenXdev.TimelineConfig object'
         )]
@@ -689,6 +700,10 @@ function Open-Timeline {
             $null = $PSBoundParameters.Remove('Language')
         }
 
+        if ($PSBoundParameters.ContainsKey('ProfileName')) {
+            $null = $PSBoundParameters.Remove('ProfileName')
+        }
+
         if ($PSBoundParameters.ContainsKey('FocusedNodeBackground')) {
             $null = $PSBoundParameters.Remove('FocusedNodeBackground')
         }
@@ -792,14 +807,27 @@ function Open-Timeline {
         }
 
         $queryParts = [System.Collections.Generic.List[string]]::new()
+        $normalizedProfileName = if ($null -ne $ProfileName) {
+            $ProfileName.Trim()
+        }
+        else {
+            ''
+        }
+
+        if ($normalizedProfileName.Length -gt 0 -and $null -eq $configObject) {
+            throw ('The -ProfileName parameter requires -Config or a legacy ' +
+                'appearance parameter.')
+        }
 
         if ($null -ne $configObject) {
 
             $payload = [GenXdev.TimelineConfigQuery]::ToBase64Url($configObject)
 
-            if ($payload -ne 'e30') {
-                $queryParts.Add("c=$payload")
-            }
+            $queryParts.Add("c=$payload")
+        }
+
+        if ($normalizedProfileName.Length -gt 0) {
+            $queryParts.Add('p=' + [Uri]::EscapeDataString($normalizedProfileName))
         }
 
         # handle language selection if specified by user

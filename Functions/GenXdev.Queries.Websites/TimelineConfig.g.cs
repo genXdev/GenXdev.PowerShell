@@ -4,7 +4,6 @@
 // </auto-generated>
 
 using System;
-using System.Collections.Generic;
 
 namespace GenXdev
 {
@@ -21,7 +20,7 @@ namespace GenXdev
 
     public enum TimelineBackgroundFit
     {
-        Cover, Contain, Fill
+        Cover, Contain
     }
 
     public enum TimelineFontWeight
@@ -41,7 +40,7 @@ namespace GenXdev
 
     public enum TimelineHourFormat
     {
-        Twelve, TwentyFour
+        LanguageDefault, Twelve, TwentyFour
     }
 
     public enum TimelineTheme
@@ -79,12 +78,6 @@ namespace GenXdev
         /// </summary>
         [TimelineConfigKey("bgf")]
         public TimelineBackgroundFit? BackgroundFit { get; set; }
-
-        /// <summary>
-        /// CSS object-position used for background images.
-        /// </summary>
-        [TimelineConfigKey("bgp")]
-        public string BackgroundPosition { get; set; }
 
         /// <summary>
         /// Seconds between background image changes.
@@ -169,6 +162,12 @@ namespace GenXdev
         /// </summary>
         [TimelineConfigKey("ufg")]
         public string UnFocusedNodeForeground { get; set; }
+
+        /// <summary>
+        /// Corner rounding in pixels of the highlighted current time unit.
+        /// </summary>
+        [TimelineConfigKey("fncr")]
+        public int? FocusedNodeCornerRadius { get; set; }
 
         /// <summary>
         /// Light edge of cell borders.
@@ -279,7 +278,7 @@ namespace GenXdev
         public bool? MonthNumbers { get; set; }
 
         /// <summary>
-        /// 12-hour or 24-hour clock labels.
+        /// 12-hour or 24-hour clock labels. Language default follows the active language.
         /// </summary>
         [TimelineConfigKey("hf")]
         public TimelineHourFormat? HourFormat { get; set; }
@@ -289,18 +288,6 @@ namespace GenXdev
         /// </summary>
         [TimelineConfigKey("lp")]
         public double? LinePosition { get; set; }
-
-        /// <summary>
-        /// Ordered subset of rows to show. Empty means all rows.
-        /// </summary>
-        [TimelineConfigKey("rows")]
-        public string[] Rows { get; set; }
-
-        /// <summary>
-        /// Optional relative row heights keyed by row kind.
-        /// </summary>
-        [TimelineConfigKey("rw")]
-        public Dictionary<string, double> RowWeights { get; set; }
 
         /// <summary>
         /// Viewport width divided by this value gives one cell width.
@@ -313,12 +300,6 @@ namespace GenXdev
         /// </summary>
         [TimelineConfigKey("cp")]
         public int? CellWidthDivisorPortrait { get; set; }
-
-        /// <summary>
-        /// Show the vertical now line.
-        /// </summary>
-        [TimelineConfigKey("scl")]
-        public bool? ShowCenterLine { get; set; }
 
         /// <summary>
         /// Optional ISO-8601 moment to start the timeline at.
