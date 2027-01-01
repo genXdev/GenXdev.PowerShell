@@ -33,5 +33,70 @@
     "Assemblies": [
       "SixLabors.ImageSharp.Drawing.dll"
     ]
+  },
+  "NAudio": {
+    "PackageId": "NAudio",
+    "Version": "3.3.0",
+    "Assemblies": [
+      "NAudio.Core.dll",
+      "NAudio.Midi.dll",
+      "NAudio.Wasapi.dll",
+      "NAudio.WinMM.dll",
+      "NAudio.dll"
+    ],
+    "RequiredByModule": true
+  },
+  "FishAudio": {
+    "PackageId": "FishAudio",
+    "Version": "1.0.3",
+    "Assemblies": [
+      "System.Numerics.Tensors.dll",
+      "Microsoft.Extensions.AI.Abstractions.dll",
+      "Microsoft.Extensions.AI.dll",
+      "FishAudio.dll"
+    ],
+    "RequiredByModule": true
+  },
+  "Microsoft.Data.SqlClient": {
+    "PackageId": "Microsoft.Data.SqlClient",
+    "Version": "8.0.0",
+    "Assemblies": [
+      "Microsoft.Data.SqlClient.Internal.Logging.dll",
+      "Microsoft.Data.SqlClient.Extensions.Abstractions.dll",
+      "Microsoft.SqlServer.Server.dll",
+      "Microsoft.Data.SqlClient.dll"
+    ],
+    "NativeFiles": [
+      "Microsoft.Data.SqlClient.SNI.dll"
+    ],
+    "RequiredByModule": true
+  },
+  "System.Data.SQLite.Core": {
+    "PackageId": "System.Data.SQLite.Core",
+    "Version": "1.0.119",
+    "Assemblies": [
+      "System.Data.SQLite.dll"
+    ],
+    "NativeFiles": [
+      "SQLite.Interop.dll"
+    ],
+    "RequiredByModule": true
+  },
+  "Spectre.Console": {
+    "PackageId": "Spectre.Console",
+    "Version": "0.57.2",
+    "Assemblies": [
+      "Spectre.Console.Ansi.dll",
+      "Spectre.Console.dll"
+    ],
+    "RequiredByModule": true
+  },
+  "WpfScreenHelper": {
+    "PackageId": "WpfScreenHelper",
+    "Version": "2.1.1",
+    "Assemblies": [
+      "WpfScreenHelper.dll"
+    ],
+    "RequiredByModule": true
   }
 }

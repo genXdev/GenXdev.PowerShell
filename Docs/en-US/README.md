@@ -1,6 +1,6 @@
 # GenXdev — Cmdlet Reference
 
-Auto-generated cmdlet reference documentation. Last updated: 2026-12-31.
+Auto-generated cmdlet reference documentation. Last updated: 2027-01-01.
 
 ## GenXdev
 
